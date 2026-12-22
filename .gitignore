@@ -6,3 +6,4 @@ out/
 tmp/
 /public/_photos/
 /src/generated/photos.json
+/.impeccable/
