@@ -35,4 +35,6 @@ Antes de compilar, `next.config.ts` genera las variantes de fotografía con el c
 - Antes de publicar, revisar los datos operativos pendientes en [Pendientes de validación](docs/PENDIENTES_VALIDACION.md).
 - Los iconos de interfaz provienen de Lucide, bajo licencia ISC. El logo y el icono de Instagram se mantienen como recursos propios.
 
-Los briefs recibidos en este checkout están en `docs/PROJECT_BRIEF.txt` y `docs/DESIGN_BRIEF.txt`; el logo oficial está en `public/logo.png`. Si se publica más adelante, define `NEXT_PUBLIC_SITE_URL` con el dominio definitivo para los metadatos sociales.
+El dominio oficial de producción es [https://haku-hostel.com](https://haku-hostel.com). Antes de hacer indexable la versión de producción, verifica desde Cloudflare Pages la asociación del dominio, HTTPS, las redirecciones y los datos publicados. Después, configura `NEXT_PUBLIC_SITE_URL=https://haku-hostel.com` para generar los metadatos, canonical URLs y sitemap con el origen correcto. Mantén `noindex` en desarrollo y previews.
+
+Los briefs recibidos en este checkout están en `docs/PROJECT_BRIEF.txt` y `docs/DESIGN_BRIEF.txt`; el logo oficial está en `public/logo.png`.
