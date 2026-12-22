@@ -124,7 +124,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
       return;
     }
     setIsClosing(true);
-    closeTimerRef.current = setTimeout(finishClose, 240);
+    closeTimerRef.current = setTimeout(finishClose, 160);
   }, [finishClose, isClosing]);
 
   const conditionsHref = `${homePath(locale)}#stay-info`;

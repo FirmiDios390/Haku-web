@@ -17,6 +17,6 @@ export function useDialogExit() {
     timer.current = setTimeout(() => {
       close();
       dialog.removeAttribute("data-exiting");
-    }, 240);
+    }, 160);
   };
 }
