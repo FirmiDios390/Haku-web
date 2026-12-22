@@ -110,7 +110,8 @@ export function StayInfoSection({ locale, dict }: SectionProps) {
   const stay = getHostelInformation(locale).stay;
   return <section id="stay-info" className="section stay-info" aria-labelledby="stay-title"><div className="shell stay-grid">
     <div className="stay-intro"><div className="section-kicker">{dict.stay.kicker}</div><h2 id="stay-title">{dict.stay.title}<br /><em>{dict.stay.accent}</em></h2><p>{dict.stay.body}</p></div>
-    <div className="stay-columns"><div className="stay-primary"><StaySchedule info={stay} labels={dict.stay} /><StayRates info={stay} labels={dict.stay} /><a className="stay-reception-contact" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{dict.stay.contactReception}</a></div><StayPolicies info={stay} labels={dict.stay} /></div>
+    <div className="stay-columns"><div className="stay-primary"><StaySchedule info={stay} labels={dict.stay} /><StayRates info={stay} labels={dict.stay} /></div><StayPolicies info={stay} labels={dict.stay} /></div>
+    <a className="stay-reception-contact" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{dict.stay.contactReception}</a>
   </div></section>;
 }
 
@@ -131,5 +132,5 @@ export function LocationSection({ dict }: SectionProps) {
 }
 
 export function FinalCtaSection({ dict }: SectionProps) {
-  return <section className="final-cta" aria-labelledby="cta-title"><div className="shell cta-panel" data-reveal="cta"><span className="cta-shape" aria-hidden="true" /><div><div className="section-kicker">{dict.cta.kicker}</div><h2 id="cta-title">{dict.cta.title} <em>{dict.cta.accent}</em></h2><p>{dict.cta.body}</p></div><div className="cta-actions"><BookingLink className="button button-white">{dict.cta.book}</BookingLink><a className="instagram-link" href={site.instagramUrl} target="_blank" rel="noopener noreferrer"><InstagramIcon />{dict.cta.instagram}</a></div></div></section>;
+  return <section id="cta-title" className="final-cta" aria-labelledby="cta-heading"><div className="shell cta-panel" data-reveal="cta"><span className="cta-shape" aria-hidden="true" /><div><div className="section-kicker">{dict.cta.kicker}</div><h2 id="cta-heading">{dict.cta.title} <em>{dict.cta.accent}</em></h2><p>{dict.cta.body}</p></div><div className="cta-actions"><BookingLink className="button button-white">{dict.cta.book}</BookingLink><a className="instagram-link" href={site.instagramUrl} target="_blank" rel="noopener noreferrer"><InstagramIcon />{dict.cta.instagram}</a></div></div></section>;
 }

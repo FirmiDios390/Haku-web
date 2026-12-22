@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { homePath, roomsPath, site, type Locale } from "@/config/site";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { BookingLink } from "@/components/BookingLink";
@@ -10,6 +10,7 @@ import { ArrowIcon, InstagramIcon } from "./Icons";
 
 export function Header({ locale, dict, languageHref }: { locale: Locale; dict: Dictionary; languageHref: string }) {
   const [open, setOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const home = homePath(locale);
   const rooms = `${roomsPath(locale)}#rooms-top`;
   const navigation = [
@@ -24,7 +25,10 @@ export function Header({ locale, dict, languageHref }: { locale: Locale; dict: D
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuToggleRef.current?.focus({ preventScroll: true });
+      }
     };
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", closeOnEscape);
@@ -59,7 +63,7 @@ export function Header({ locale, dict, languageHref }: { locale: Locale; dict: D
         <div className="header-actions">
           <a className="language-switch" href={languageHref} hrefLang={locale === "es" ? "en" : "es"} onClick={switchLanguage}>{locale === "es" ? "EN" : "ES"}</a>
           <BookingLink className="button button-blue header-book">{dict.nav.book}</BookingLink>
-          <button type="button" className={`menu-toggle ${open ? "is-open" : ""}`} aria-label={open ? dict.nav.close : dict.nav.menu} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}><span /><span /></button>
+          <button ref={menuToggleRef} type="button" className={`menu-toggle ${open ? "is-open" : ""}`} aria-label={open ? dict.nav.close : dict.nav.menu} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}><span /><span /></button>
         </div>
       </div>
       <nav id="mobile-menu" className={`mobile-menu ${open ? "is-open" : ""}`} aria-label={locale === "es" ? "Navegación móvil" : "Mobile navigation"} inert={!open}>
