@@ -307,11 +307,11 @@ figure, h1, h2, h3, p { margin: 0; }
 .cta-panel { position: relative; overflow: hidden; padding: 30px 22px; display: grid; gap: 24px; border-radius: 26px; background: var(--blue); color: white; }
 .cta-panel > *:not(.cta-shape) { position: relative; z-index: 1; }
 .cta-shape { position: absolute; width: 230px; height: 140px; right: -60px; bottom: -65px; border: 1px solid rgba(255,255,255,.2); border-radius: 50% 50% 0 0; transform: rotate(-12deg); }
-.final-cta .section-kicker { color: rgba(255,255,255,.76); }
+.final-cta .section-kicker { color: #fff; }
 .final-cta .section-kicker::before { background: var(--terracotta); }
 .final-cta h2 { margin-top: 10px; font-size: clamp(32px, 9vw, 48px); }
 .final-cta h2 em { color: white; }
-.final-cta p { max-width: 550px; margin-top: 10px; color: rgba(255,255,255,.78); font-size: 14px; line-height: 1.55; }
+.final-cta p { max-width: 550px; margin-top: 10px; color: #fff; font-size: 14px; line-height: 1.55; }
 .cta-actions { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
 .instagram-link { min-height: 42px; display: inline-flex; justify-content: center; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; }
 

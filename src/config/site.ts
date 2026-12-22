@@ -9,7 +9,7 @@ export const defaultLocale: Locale = "es";
 
 export const site = {
   name: "HAKU HOSTEL",
-  logo: "/logo.png?v=20261117",
+  logo: "/logo-optimized.webp",
   bookingUrl: "https://banana-hotels.com/booking-engine/haku-hostel",
   bookingEngineEmbedUrl: "https://banana-hotels.com/booking-engine/haku-hostel",
   instagramUrl: "https://www.instagram.com/haku.hostel/",

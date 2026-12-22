@@ -18,7 +18,7 @@ export function StaticPhoto({ src, alt, sizes, preload, style, ...props }: Stati
   const variants = photos[src];
   const srcSet = variants?.map(({ url, width }) => `${url} ${width}w`).join(", ");
   const fallback = variants?.find(({ width }) => width >= 828)?.url ?? variants?.at(-1)?.url ?? src;
-  if (preload) preloadImage(fallback, { as: "image", imageSrcSet: srcSet, imageSizes: sizes });
+  if (preload) preloadImage(fallback, { as: "image", imageSrcSet: srcSet, imageSizes: sizes, fetchPriority: "high" });
   return <img
     {...props}
     src={fallback}
