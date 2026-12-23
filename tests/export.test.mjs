@@ -6,6 +6,8 @@ import { languageEntryPaths, localeRedirect } from "../hosting/locale.mjs";
 
 const out = new URL("../out/", import.meta.url);
 const read = (name) => readFile(new URL(name, out), "utf8");
+const siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").origin;
+const expectedRobots = process.env.NEXT_PUBLIC_SITE_URL ? /name="robots" content="index, follow"/ : /name="robots" content="noindex, follow"/;
 const pages = [
   ["es", "es", "es", "en"],
   ["en", "en", "es", "en"],
@@ -85,9 +87,11 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
     const html = await read(`${path}.html`);
     assert.ok(html.includes(`<title>${expectedMetadata[path].title.replaceAll("&", "&amp;")}</title>`), `${path} title`);
     assert.ok(html.includes(`name="description" content="${expectedMetadata[path].description}"`), `${path} description`);
+    assert.match(html, expectedRobots);
     assert.match(html, new RegExp(`<html lang="${locale}"`));
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(canonical);
+    assert.equal(new URL(canonical).origin, siteOrigin);
     assert.equal(new URL(canonical).pathname, `/${path}`);
     assert.match(html, new RegExp(`hrefLang="es" href="[^"]+/${es}"`, "i"));
     assert.match(html, new RegExp(`hrefLang="en" href="[^"]+/${en}"`, "i"));
@@ -101,13 +105,67 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
     assert.ok(imagePaths.size > 0);
     for (const file of imagePaths) assert.ok((await stat(new URL(`_photos/${file}`, out))).size > 0);
     assert.match(html, /srcSet="\/_photos\/[^"]+ \d+w/i);
-    if (path === locale) {
-      const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
-      assert.equal(schema["@type"], "Hostel");
-      assert.equal(schema.name, "HAKU HOSTEL");
-      assert.equal(schema.address.addressLocality, "Miraflores");
-      assert.equal(schema.aggregateRating, undefined);
-    }
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+    assert.ok(jsonLdMatch, `${path} JSON-LD exists`);
+    const schema = JSON.parse(jsonLdMatch[1]);
+    assert.equal(schema["@context"], "https://schema.org");
+    assert.ok(Array.isArray(schema["@graph"]));
+    const hostel = schema["@graph"].find((entity) => entity["@type"] === "Hostel");
+    const website = schema["@graph"].find((entity) => entity["@type"] === "WebSite");
+    const webPage = schema["@graph"].find((entity) => entity["@type"] === "WebPage");
+    assert.ok(hostel && website && webPage, `${path} graph entities`);
+    const expectedHostelId = new URL("/#hostel", siteOrigin).href;
+    const expectedWebsiteId = new URL("/#website", siteOrigin).href;
+    const expectedPageUrl = new URL(`/${path}`, siteOrigin).href;
+    assert.equal(hostel["@id"], expectedHostelId);
+    assert.equal(hostel.url, new URL("/", siteOrigin).href);
+    assert.equal(website["@id"], expectedWebsiteId);
+    assert.equal(website.url, new URL("/", siteOrigin).href);
+    assert.equal(website.name, "HAKU HOSTEL");
+    assert.equal(website.publisher["@id"], expectedHostelId);
+    assert.equal(webPage["@id"], `${expectedPageUrl}#webpage`);
+    assert.equal(webPage.url, expectedPageUrl);
+    assert.equal(webPage.name, expectedMetadata[path].title);
+    assert.equal(webPage.description, expectedMetadata[path].description);
+    assert.equal(webPage.inLanguage, locale);
+    assert.equal(webPage.isPartOf["@id"], expectedWebsiteId);
+    assert.equal(webPage.about["@id"], expectedHostelId);
+    assert.equal(path === locale ? webPage.mainEntity?.["@id"] : webPage.mainEntity, path === locale ? expectedHostelId : undefined);
+
+    assert.equal(hostel.name, "HAKU HOSTEL");
+    assert.deepEqual(hostel.address, {
+      "@type": "PostalAddress",
+      streetAddress: "C. Comandante Juan G. Moore 304",
+      addressLocality: "Miraflores",
+      addressRegion: "Lima",
+      postalCode: "15074",
+      addressCountry: "PE",
+    });
+    assert.deepEqual(hostel.geo, { "@type": "GeoCoordinates", latitude: -12.1204657, longitude: -77.0418517 });
+    assert.equal(hostel.hasMap.startsWith("https://www.google.com/maps/"), true);
+    assert.equal(new URL(hostel.hasMap).protocol, "https:");
+    assert.equal(hostel.telephone, "+51 970 695 403");
+    assert.equal(hostel.checkinTime, "14:00:00");
+    assert.equal(hostel.checkoutTime, "11:00:00");
+    assert.equal(hostel.petsAllowed, false);
+    assert.ok(hostel.sameAs.every((url) => new URL(url).protocol === "https:"));
+    assert.ok(hostel.image.length >= 3);
+    assert.ok(hostel.image.every((url) => new URL(url).origin === siteOrigin));
+    assert.equal(new URL(hostel.logo).origin, siteOrigin);
+    assert.ok(hostel.amenityFeature.length >= 5);
+    assert.ok(hostel.amenityFeature.every((feature) => feature["@type"] === "LocationFeatureSpecification" && feature.value === true));
+    assert.doesNotMatch(JSON.stringify(hostel.amenityFeature), /high.?speed/i);
+    assert.deepEqual(hostel.sameAs, ["https://www.hostelworld.com/hostels/p/331100/haku-hostel/"]);
+
+    const forbiddenSchemaProperties = new Set([
+      "aggregateRating", "review", "offers", "availability", "price", "priceRange", "award", "taxID", "vatID",
+      "paymentAccepted", "acceptedPaymentMethod",
+    ]);
+    const schemaPropertyNames = (value) => value && typeof value === "object"
+      ? [...Object.keys(value), ...Object.values(value).flatMap(schemaPropertyNames)]
+      : [];
+    for (const property of schemaPropertyNames(schema)) assert.equal(forbiddenSchemaProperties.has(property), false, `${path} excludes ${property}`);
+
     if (path === "en") assert.match(html, /Football shirts on display at HAKU Hostel Lima/);
     for (const [, attributes, script] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
       if (!/\bsrc\s*=/i.test(attributes) && script) {
@@ -120,7 +178,9 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
 
 test("sitemap contains exactly the four canonical URLs; robots separates search and training", async () => {
   const sitemap = await read("sitemap.xml");
-  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname).sort(), pages.map(([path]) => `/${path}`).sort());
+  const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url));
+  assert.ok(sitemapUrls.every((url) => url.origin === siteOrigin));
+  assert.deepEqual(sitemapUrls.map((url) => url.pathname).sort(), pages.map(([path]) => `/${path}`).sort());
   const robots = await read("robots.txt");
   assert.match(robots, /User-Agent: OAI-SearchBot\s+Allow: \//i);
   assert.match(robots, /User-Agent: GPTBot\s+Disallow: \//i);
