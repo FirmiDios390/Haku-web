@@ -9,6 +9,12 @@ execFileSync(process.execPath, [resolve(projectRoot, "scripts/build-photos.mjs")
   cwd: projectRoot,
   stdio: "inherit",
 });
+// MapLibre 6's worker URL derived from import.meta.url can be rewritten incorrectly
+// by Turbopack. Serve the exact worker shipped with the installed dependency.
+execFileSync(process.execPath, [resolve(projectRoot, "scripts/copy-maplibre-worker.mjs")], {
+  cwd: projectRoot,
+  stdio: "inherit",
+});
 
 const nextConfig: NextConfig = {
   agentRules: false,

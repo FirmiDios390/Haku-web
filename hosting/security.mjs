@@ -16,7 +16,9 @@ export function reportOnlyPolicy(scriptHashes = []) {
     scripts,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    "img-src 'self' data:",
+    "connect-src 'self' https://tiles.openfreemap.org",
+    "img-src 'self' data: https://tiles.openfreemap.org",
+    "worker-src 'self'",
     "frame-src https://banana-hotels.com https://www.google.com",
   ].join("; ");
 }

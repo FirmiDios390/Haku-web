@@ -8,6 +8,7 @@ import { ArrowIcon, InstagramIcon } from "@/components/Icons";
 import { BookingLink } from "@/components/BookingLink";
 import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { ServicesDialog } from "@/components/ServicesDialog";
+import { LocationMap } from "@/components/LocationMap";
 import { StayPolicies, StayRates, StaySchedule } from "@/components/StayDetails";
 import { getHostelInformation } from "@/config/hostelInfo";
 import { roomsPath, site, type Locale } from "@/config/site";
@@ -122,12 +123,10 @@ export function GallerySection({ dict }: SectionProps) {
   </div></section>;
 }
 
-export function LocationSection({ dict }: SectionProps) {
+export function LocationSection({ locale, dict }: SectionProps) {
   return <section id="location" className="section location" aria-labelledby="location-title"><div className="shell location-grid">
     <div className="location-copy"><div className="section-kicker">{dict.location.kicker}</div><h2 id="location-title">{dict.location.title}<br /><em>{dict.location.accent}</em></h2><p>{dict.location.body}</p><address>{site.address}</address><a className="button button-outline" href={site.googleMapsUrl} target="_blank" rel="noopener noreferrer">{dict.location.open}<Navigation {...iconProps} /></a></div>
-    <div className="editorial-map">
-      <iframe src={site.mapEmbedUrl} title={dict.location.map} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-    </div>
+    <LocationMap locale={locale} />
   </div></section>;
 }
 
