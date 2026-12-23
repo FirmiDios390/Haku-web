@@ -11,7 +11,7 @@ export const site = {
   name: "HAKU HOSTEL",
   logo: "/logo-optimized.webp",
   bookingUrl: "https://banana-hotels.com/booking-engine/haku-hostel",
-  bookingEngineEmbedUrl: "https://banana-hotels.com/booking-engine/haku-hostel",
+  bookingEngineEmbedUrl: "https://banana-hotels.com/widget/haku-hostel",
   instagramUrl: "https://www.instagram.com/haku.hostel/",
   whatsappDisplay: "+51 970 695 403",
   whatsappUrl: "https://wa.me/51970695403",

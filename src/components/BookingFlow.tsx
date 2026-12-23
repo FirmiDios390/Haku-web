@@ -28,11 +28,16 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   const restoreFocusRef = useRef(true);
   const afterCloseRef = useRef<(() => void) | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const widgetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [session, setSession] = useState(0);
   const [bookingStep, setBookingStep] = useState<BookingStep>("conditions");
   const [widgetLoaded, setWidgetLoaded] = useState(false);
+  const [widgetTimedOut, setWidgetTimedOut] = useState(false);
+  const [widgetAttempt, setWidgetAttempt] = useState(0);
+  const [compactWidgetViewport, setCompactWidgetViewport] = useState(false);
+  const widgetContainerRef = useRef<HTMLDivElement>(null);
   const previousStepRef = useRef<BookingStep>("conditions");
 
   const openBooking = useCallback((trigger: HTMLElement) => {
@@ -42,6 +47,8 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
     afterCloseRef.current = undefined;
     setBookingStep("conditions");
     setWidgetLoaded(false);
+    setWidgetTimedOut(false);
+    setWidgetAttempt(0);
     setSession((current) => current + 1);
     setIsOpen(true);
   }, [isOpen]);
@@ -102,7 +109,55 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
 
   useEffect(() => () => {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    if (widgetTimeoutRef.current) clearTimeout(widgetTimeoutRef.current);
   }, []);
+
+  useEffect(() => {
+    const compactViewport = window.matchMedia("(max-width: 399px)");
+    const updateCompactViewport = () => setCompactWidgetViewport(compactViewport.matches);
+    updateCompactViewport();
+    compactViewport.addEventListener("change", updateCompactViewport);
+    return () => compactViewport.removeEventListener("change", updateCompactViewport);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || bookingStep !== "dates" || compactWidgetViewport) return;
+    const container = widgetContainerRef.current;
+    if (!container || typeof ResizeObserver === "undefined") return;
+
+    let lastWidth = Math.round(container.getBoundingClientRect().width);
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      const nextWidth = Math.round(entry.contentRect.width);
+      if (Math.abs(nextWidth - lastWidth) < 2) return;
+      lastWidth = nextWidth;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        setWidgetLoaded(false);
+        setWidgetTimedOut(false);
+        setWidgetAttempt((attempt) => attempt + 1);
+      }, 220);
+    });
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+      if (resizeTimer) clearTimeout(resizeTimer);
+    };
+  }, [bookingStep, compactWidgetViewport, isOpen]);
+
+  useEffect(() => {
+    if (widgetTimeoutRef.current) clearTimeout(widgetTimeoutRef.current);
+    if (!isOpen || bookingStep !== "dates" || widgetLoaded || compactWidgetViewport) return;
+
+    // A missing iframe load event can indicate a stalled request. The load event
+    // itself is not treated as proof that the cross-origin booking flow works.
+    widgetTimeoutRef.current = setTimeout(() => setWidgetTimedOut(true), 12000);
+    return () => {
+      if (widgetTimeoutRef.current) clearTimeout(widgetTimeoutRef.current);
+      widgetTimeoutRef.current = null;
+    };
+  }, [bookingStep, compactWidgetViewport, isOpen, widgetAttempt, widgetLoaded]);
 
   const finishClose = useCallback(() => {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
@@ -111,6 +166,8 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
     setIsOpen(false);
     setBookingStep("conditions");
     setWidgetLoaded(false);
+    setWidgetTimedOut(false);
+    setWidgetAttempt(0);
   }, []);
 
   const closeBooking = useCallback((options?: { restoreFocus?: boolean; afterClose?: () => void }) => {
@@ -151,7 +208,15 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   const showDateSelector = () => {
     trackBookingInteraction("booking_engine_open");
     setWidgetLoaded(false);
+    setWidgetTimedOut(false);
+    setWidgetAttempt(0);
     setBookingStep("dates");
+  };
+
+  const retryWidget = () => {
+    setWidgetLoaded(false);
+    setWidgetTimedOut(false);
+    setWidgetAttempt((attempt) => attempt + 1);
   };
 
   const showConditions = () => {
@@ -191,9 +256,14 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
           </div>
           <button ref={closeRef} type="button" className="booking-modal-close" aria-label={dict.bookingModal.close} onClick={() => closeBooking()}><X aria-hidden="true" /></button>
         </header>
-        {isDateStep ? <div className="booking-modal-widget" data-loaded={widgetLoaded ? "true" : undefined}>
+        {isDateStep ? <div ref={widgetContainerRef} className="booking-modal-widget" data-loaded={widgetLoaded ? "true" : undefined}>
+          {compactWidgetViewport ? <div className="booking-widget-compact">
+            <p>{dict.bookingModal.compactWidgetNotice}</p>
+            <a className="button button-blue" href={site.bookingEngineEmbedUrl} target="_blank" rel="noopener noreferrer">{dict.bookingModal.compactWidgetOpen}<ArrowIcon diagonal /></a>
+          </div> : <>
           {!widgetLoaded && <p className="booking-widget-loading" role="status">{dict.bookingModal.widgetLoading}</p>}
           <iframe
+            key={widgetAttempt}
             className="booking-widget-frame"
             src={site.bookingEngineEmbedUrl}
             title={dict.bookingModal.widgetTitle}
@@ -203,6 +273,14 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
             allow="payment"
             onLoad={() => setWidgetLoaded(true)}
           />
+          {widgetTimedOut && <div className="booking-widget-recovery" role="status">
+            <p>{dict.bookingModal.widgetSlow}</p>
+            <div>
+              <button type="button" className="booking-widget-retry" onClick={retryWidget}>{dict.bookingModal.retryWidget}</button>
+              <button type="button" className="booking-widget-wait" onClick={() => setWidgetTimedOut(false)}>{dict.bookingModal.keepWaiting}</button>
+            </div>
+          </div>}
+          </>}
         </div> : <div className="booking-modal-scroll">
           <StaySchedule info={hostelInfo.stay} labels={dict.stay} variant="modal" />
           <StayRates info={hostelInfo.stay} labels={dict.stay} variant="modal" />
@@ -212,6 +290,11 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
         <footer className={`booking-modal-footer${isDateStep ? " booking-modal-footer-dates" : ""}`}>
           {!isDateStep && <button ref={checkDatesRef} type="button" className="button button-blue booking-check-dates" onClick={showDateSelector}>{dict.bookingModal.checkDates}<ArrowIcon diagonal /></button>}
           <p>{isDateStep ? dict.bookingModal.redirectNotice : dict.bookingModal.helper}</p>
+          {isDateStep && <div className="booking-widget-fallback">
+            <span>{dict.bookingModal.fallbackHelp}</span>
+            <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer">{dict.bookingModal.openBookingExternally}</a>
+            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">{dict.bookingModal.contactReception}</a>
+          </div>}
         </footer>
       </section>
     </dialog>

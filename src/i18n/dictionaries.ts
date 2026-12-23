@@ -26,6 +26,8 @@ export type Dictionary = {
     title: string; subtitle: string; close: string; helper: string; viewAll: string;
     checkDates: string; chooseDatesTitle: string; chooseDatesSubtitle: string;
     backToConditions: string; widgetTitle: string; widgetLoading: string; redirectNotice: string;
+    widgetSlow: string; retryWidget: string; keepWaiting: string; openBookingExternally: string; contactReception: string; fallbackHelp: string;
+    compactWidgetNotice: string; compactWidgetOpen: string;
   };
   cta: { kicker: string; title: string; accent: string; body: string; book: string; instagram: string };
   footer: { tagline: string; rooms: string; experience: string; location: string; info: string; contact: string; top: string; rights: string };
@@ -60,6 +62,14 @@ const es: Dictionary = {
     widgetTitle: "Motor de reservas de HAKU HOSTEL",
     widgetLoading: "Cargando el motor de reservas…",
     redirectNotice: "Tu selección y el pago se procesan de forma segura dentro de esta ventana.",
+    widgetSlow: "El selector aún no ha respondido. Puede tardar un poco más; puedes seguir esperando o probar otra opción.",
+    retryWidget: "Volver a cargar",
+    keepWaiting: "Seguir esperando",
+    openBookingExternally: "Abrir reservas en otra pestaña",
+    contactReception: "Consultar por WhatsApp",
+    fallbackHelp: "¿No funciona el selector?",
+    compactWidgetNotice: "En pantallas muy estrechas, BananaDesk no ajusta el formulario incrustado. Abre el selector a pantalla completa para ver y usar todos los campos.",
+    compactWidgetOpen: "Abrir selector de fechas",
   },
   cta: { kicker: "Tu próxima parada", title: "¿Listo para", accent: "vivir Lima?", body: "Reserva tu estancia en HAKU y empieza tu próxima aventura desde Miraflores.", book: "Reservar ahora", instagram: "Seguir en Instagram" },
   footer: { tagline: "Un lugar para llegar.\nUn lugar para conectar.", rooms: "Habitaciones", experience: "Conoce HAKU", location: "Ubicación", info: "Antes de reservar", contact: "Instagram", top: "Volver arriba", rights: "Todos los derechos reservados." },
@@ -94,6 +104,14 @@ const en: Dictionary = {
     widgetTitle: "HAKU HOSTEL booking engine",
     widgetLoading: "Loading the booking engine…",
     redirectNotice: "Your selection and payment are processed securely within this window.",
+    widgetSlow: "The date selector has not responded yet. It may need more time; you can keep waiting or try another option.",
+    retryWidget: "Reload selector",
+    keepWaiting: "Keep waiting",
+    openBookingExternally: "Open booking in a new tab",
+    contactReception: "Ask reception on WhatsApp",
+    fallbackHelp: "Is the selector not working?",
+    compactWidgetNotice: "On very narrow screens, BananaDesk does not resize its embedded form. Open the date selector full screen to see and use every field.",
+    compactWidgetOpen: "Open date selector",
   },
   cta: { kicker: "Your next stop", title: "Ready to", accent: "experience Lima?", body: "Book your stay at HAKU and start your next adventure from Miraflores.", book: "Book now", instagram: "Follow on Instagram" },
   footer: { tagline: "A place to arrive.\nA place to connect.", rooms: "Rooms", experience: "Discover HAKU", location: "Location", info: "Before booking", contact: "Instagram", top: "Back to top", rights: "All rights reserved." },
