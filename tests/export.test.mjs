@@ -12,6 +12,24 @@ const pages = [
   ["es/habitaciones", "es", "es/habitaciones", "en/rooms"],
   ["en/rooms", "en", "es/habitaciones", "en/rooms"],
 ];
+const expectedMetadata = {
+  es: {
+    title: "Hostel en Miraflores, Lima | HAKU HOSTEL",
+    description: "Hostel en Miraflores, Lima, a una cuadra del Malecón. Conoce dormitorios compartidos, habitaciones privadas y espacios comunes de HAKU HOSTEL.",
+  },
+  en: {
+    title: "Hostel in Miraflores, Lima | HAKU HOSTEL",
+    description: "Stay at HAKU HOSTEL in Miraflores, Lima, one block from the Costa Verde boardwalk. Explore shared dorms, private rooms and common spaces.",
+  },
+  "es/habitaciones": {
+    title: "Habitaciones en Miraflores | HAKU HOSTEL Lima",
+    description: "Dormitorios compartidos y habitaciones privadas en HAKU HOSTEL, Miraflores, Lima. Consulta disponibilidad y detalles en nuestro sistema de reservas.",
+  },
+  "en/rooms": {
+    title: "Dorms & Private Rooms in Miraflores | HAKU HOSTEL",
+    description: "Explore shared dorms and private rooms at HAKU HOSTEL in Miraflores, Lima. Check current room details and availability in our booking system.",
+  },
+};
 
 test("locale redirects are temporary, same-origin, validated and never shared-cached", () => {
   const cases = [
@@ -45,7 +63,13 @@ test("Pages invokes Functions only for the language entries, which have static f
     assert.match(html, /<a[^>]+href="\/en"/);
     assert.match(html, /name="robots" content="noindex, follow"/);
   }
+  const notFound = await read("404.html");
   assert.ok((await stat(new URL("404.html", out))).isFile());
+  assert.match(notFound, /Esta página no está disponible\./);
+  assert.match(notFound, /Page not found\./);
+  assert.match(notFound, /href="\/es"[^>]*hrefLang="es"/i);
+  assert.match(notFound, /href="\/en"[^>]*hrefLang="en"/i);
+  assert.match(notFound, /name="robots" content="noindex, follow"/);
 });
 
 test("metadata, server HTML, images and CSP in the four canonical pages", async () => {
@@ -59,6 +83,8 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
   assert.match(headers, /https:\/\/:version\.:project\.pages\.dev\/\*\n\s+X-Robots-Tag: noindex/);
   for (const [path, locale, es, en] of pages) {
     const html = await read(`${path}.html`);
+    assert.ok(html.includes(`<title>${expectedMetadata[path].title.replaceAll("&", "&amp;")}</title>`), `${path} title`);
+    assert.ok(html.includes(`name="description" content="${expectedMetadata[path].description}"`), `${path} description`);
     assert.match(html, new RegExp(`<html lang="${locale}"`));
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(canonical);
@@ -82,6 +108,7 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
       assert.equal(schema.address.addressLocality, "Miraflores");
       assert.equal(schema.aggregateRating, undefined);
     }
+    if (path === "en") assert.match(html, /Football shirts on display at HAKU Hostel Lima/);
     for (const [, attributes, script] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
       if (!/\bsrc\s*=/i.test(attributes) && script) {
         const hash = createHash("sha256").update(script).digest("base64");

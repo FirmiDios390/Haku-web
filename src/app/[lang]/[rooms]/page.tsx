@@ -19,7 +19,10 @@ export async function generateMetadata({ params }: RoomsPageProps): Promise<Meta
   const { lang, rooms } = await params;
   if (!isLocale(lang) || !validRoomSlug(lang, rooms)) return {};
   const dict = getDictionary(lang);
-  return localizedMetadata(lang, "rooms", `${dict.nav.rooms} | HAKU HOSTEL Lima`, dict.rooms.pageBody);
+  const title = lang === "es"
+    ? "Habitaciones en Miraflores | HAKU HOSTEL Lima"
+    : "Dorms & Private Rooms in Miraflores | HAKU HOSTEL";
+  return localizedMetadata(lang, "rooms", title, dict.rooms.pageDescription);
 }
 
 export default async function Page({ params }: RoomsPageProps) {
