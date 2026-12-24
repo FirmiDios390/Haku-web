@@ -113,7 +113,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   }, []);
 
   useEffect(() => {
-    const compactViewport = window.matchMedia("(max-width: 359px)");
+    const compactViewport = window.matchMedia("(max-width: 349px)");
     const updateCompactViewport = () => setCompactWidgetViewport(compactViewport.matches);
     updateCompactViewport();
     compactViewport.addEventListener("change", updateCompactViewport);
