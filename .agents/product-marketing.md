@@ -114,7 +114,7 @@ No verbatim guest language has been supplied. The following are exact lines from
 
 **Words and concepts to use:** HAKU HOSTEL; Miraflores, Lima; shared dorms / dormitorios compartidos; private rooms / habitaciones privadas; common areas / áreas comunes; social and calm; attentive staff / atención cercana. Use natural local Spanish and traveller-friendly English, preserving equivalent meaning.
 
-**Words and claims to avoid:** “Best,” “perfect,” “luxury,” “cheapest,” “party hostel,” “guaranteed quiet,” “high-speed Wi‑Fi” without an adequate current basis, and unverified claims of superiority, urgency, scarcity, awards, reviews, prices, or booking outcomes. Avoid unsupported tax or card-fee explanations.
+**Words and claims to avoid:** “Best,” “perfect,” “luxury,” “cheapest,” “party hostel,” “guaranteed quiet,” unverified network-speed claims, and unverified claims of superiority, urgency, scarcity, awards, reviews, prices, or booking outcomes. Avoid unsupported tax or card-fee explanations.
 
 **Glossary:**
 

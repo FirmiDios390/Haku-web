@@ -4,16 +4,27 @@ Este documento reúne información operativa que **no debe darse por definitiva*
 
 ## Prioridad alta: tarifas y pagos
 
-- Confirmar las condiciones exactas del IGV del 18 % para residentes:
-  - quién se considera residente;
-  - cuándo se añade el impuesto;
-  - si la tarifa mostrada por el motor ya lo incluye o lo excluye;
-  - tratamiento aplicable a huéspedes extranjeros y permanencia según TAM.
-- Confirmar las condiciones exactas del recargo del 5 % por tarjeta:
-  - si se aplica a crédito y débito;
-  - si se aplica a todas las marcas y monedas;
-  - si el motor de reservas lo informa antes del pago.
-- Contrastar ambas condiciones con BananaDesk antes de publicar.
+### Confirmado por HAKU
+
+- El IGV general comunicado es del 18 % y se aplica a huéspedes peruanos y a huéspedes extranjeros cuya permanencia exceda 60 días, según la información operativa facilitada por recepción.
+- Se aplica un recargo del 5 % a los pagos procesados mediante POS.
+- El precio final y cualquier diferencia por forma de pago deben mostrarse de manera clara y visible antes del cobro.
+
+### Verificación legal y operativa pendiente antes de publicar
+
+- SUNAT describe un tratamiento de exportación de servicios para determinados servicios de hospedaje a personas no domiciliadas que no superen el límite de permanencia aplicable y cumplan requisitos de identidad, documentación y registro del establecimiento. La guía de SUNAT indica que una persona peruana puede acreditar residencia en otro país con la visa correspondiente y demostrar que salió del Perú. Por ello, la nacionalidad peruana por sí sola no determina siempre el tratamiento tributario.
+- Confirmar que HAKU HOSTEL Lima está inscrito y habilitado en el Registro Especial de Establecimientos de Hospedaje para aplicar ese tratamiento, y qué documentos debe solicitar recepción en cada caso.
+- Confirmar si las tarifas que muestra BananaDesk y las listas de precios de HAKU incluyen el IGV, lo excluyen o muestran el total con un desglose. No se debe afirmar en la web que el impuesto está incluido o se añade por separado hasta comprobarlo.
+- Confirmar dónde y cómo se comunica el 5 % por POS en el establecimiento y en los canales donde se exhiben precios, incluido BananaDesk. No se ha confirmado si el POS alcanza crédito, débito, todas las marcas o monedas.
+- Revisar con asesoría contable/legal que la visualización del precio total, tributos, recargos y diferencias por medio de pago cumple los requisitos aplicables antes de publicar la política definitiva.
+
+### Fuentes oficiales consultadas
+
+- SUNAT, [Obligaciones del régimen de establecimientos de hospedaje](https://orientacion.sunat.gob.pe/05-obligaciones-del-regimen).
+- SUNAT, [Conceptos relacionados y Registro Especial de Establecimientos de Hospedaje](https://orientacion.sunat.gob.pe/02-conceptos-relacionados).
+- SUNAT, [Tasa general del IGV](https://emprender.sunat.gob.pe/principales-impuestos/impuesto-general-las-ventas-igv/impuesto-general-las-ventas).
+- Indecopi, [Deberes de los proveedores y precios por medio de pago](https://repositorio.indecopi.gob.pe/backend/api/core/bitstreams/e5946005-4cba-453d-9c28-e6b6dbfacb01/content).
+- Indecopi, [Derechos de usuarios de servicios turísticos y precios de hospedaje](https://repositorio.indecopi.gob.pe/backend/api/core/bitstreams/a5f63f85-c7c6-4c69-9136-90cf02021aa0/content).
 
 ## Horarios y políticas
 

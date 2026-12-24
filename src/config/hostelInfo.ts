@@ -53,7 +53,7 @@ const es: HostelInformation = {
         title: "Incluido durante tu estancia",
         items: [
           { id: "breakfast", label: "Desayuno incluido", note: "Todos los días, de 07:00 a 09:00" },
-          { id: "wifi", label: "Wi-Fi de alta velocidad" },
+          { id: "wifi", label: "Wi-Fi gratis" },
           { id: "reception", label: "Recepción las 24 horas" },
         ],
       },
@@ -86,8 +86,8 @@ const es: HostelInformation = {
     ],
     flexibleHoursNote: "Early check-in y late check-out disponibles previa consulta y sujetos a disponibilidad.",
     rates: [
-      { id: "tax", label: "IGV para residentes", value: "18 %", body: "Las tarifas no incluyen el IGV del 18 % aplicable a residentes en Perú." },
-      { id: "cardFee", label: "Recargo por pago con tarjeta", value: "5 %", body: "Los pagos con tarjeta están sujetos a un recargo adicional del 5 %." },
+      { id: "tax", label: "IGV", value: "18 %", body: "Se aplica según la condición tributaria del huésped. Los huéspedes no domiciliados que permanezcan hasta 60 días en el país pueden acceder al beneficio tributario si cumplen los requisitos de SUNAT." },
+      { id: "cardFee", label: "Recargo por pago con tarjeta", value: "5 %", body: "Los pagos mediante POS tienen un recargo del 5 %." },
       { id: "payment", label: "Pago al llegar", value: "Efectivo o tarjeta", body: "Puedes pagar al llegar en efectivo, con tarjeta de crédito o débito." },
     ],
     policies: [
@@ -124,7 +124,7 @@ const en: HostelInformation = {
         title: "Included during your stay",
         items: [
           { id: "breakfast", label: "Breakfast included", note: "Every day, from 7:00 to 9:00 am" },
-          { id: "wifi", label: "High-speed Wi-Fi" },
+          { id: "wifi", label: "Free Wi-Fi" },
           { id: "reception", label: "24-hour reception" },
         ],
       },
@@ -157,8 +157,8 @@ const en: HostelInformation = {
     ],
     flexibleHoursNote: "Early check-in and late check-out are available on request and subject to availability.",
     rates: [
-      { id: "tax", label: "VAT for residents", value: "18 %", body: "Rates do not include the 18% VAT applicable to residents in Peru." },
-      { id: "cardFee", label: "Card payment surcharge", value: "5 %", body: "Card payments are subject to an additional 5% surcharge." },
+      { id: "tax", label: "IGV", value: "18 %", body: "It applies according to the guest’s tax status. Non-domiciled guests staying in Peru for up to 60 days may qualify for the tax benefit if they meet SUNAT requirements." },
+      { id: "cardFee", label: "Card payment surcharge", value: "5 %", body: "Payments made through a POS terminal carry a 5% surcharge." },
       { id: "payment", label: "Pay on arrival", value: "Cash or card", body: "Pay on arrival by cash, credit card or debit card." },
     ],
     policies: [
