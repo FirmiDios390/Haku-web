@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ExpressionSpecification, FilterSpecification } from "@maplibre/maplibre-gl-style-spec";
 import { site, type Locale } from "@/config/site";
 
 // Coordinates match the verified HAKU HOSTEL pin from its Google Maps place URL.
@@ -56,18 +57,17 @@ function styleMap(map: import("maplibre-gl").Map) {
       if (/highway-name|poi|label_(?:other|village|town|city|state)/.test(id)) map.setPaintProperty(layer.id, "text-color", "#26343a");
       if (layer["source-layer"] === "poi") {
         const existingFilter = layer.filter;
-        const duplicateHakuFilter: import("maplibre-gl").LegacyFilterSpecification = [
-          "!in", "name", "Haku Hostel", "Haku Hostel Lima", "HAKU HOSTEL", "HAKU HOSTEL Lima",
+        const duplicateHakuFilter: FilterSpecification = [
+          "!",
+          ["in", ["get", "name"], ["literal", ["Haku Hostel", "Haku Hostel Lima", "HAKU HOSTEL", "HAKU HOSTEL Lima"]]],
         ];
-        if (Array.isArray(existingFilter)) {
-          map.setFilter(layer.id, [
-            "all",
-            existingFilter as import("maplibre-gl").LegacyFilterSpecification,
-            duplicateHakuFilter,
-          ]);
-        } else if (existingFilter !== false) {
-          map.setFilter(layer.id, duplicateHakuFilter);
-        }
+        if (existingFilter === false) continue;
+        const combinedFilter: FilterSpecification = [
+          "all",
+          ...(Array.isArray(existingFilter) ? [existingFilter as ExpressionSpecification] : []),
+          duplicateHakuFilter,
+        ];
+        map.setFilter(layer.id, combinedFilter);
       }
     }
   }

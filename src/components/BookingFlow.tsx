@@ -113,7 +113,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   }, []);
 
   useEffect(() => {
-    const compactViewport = window.matchMedia("(max-width: 399px)");
+    const compactViewport = window.matchMedia("(max-width: 359px)");
     const updateCompactViewport = () => setCompactWidgetViewport(compactViewport.matches);
     updateCompactViewport();
     compactViewport.addEventListener("change", updateCompactViewport);
@@ -262,6 +262,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
             <a className="button button-blue" href={site.bookingEngineEmbedUrl} target="_blank" rel="noopener noreferrer">{dict.bookingModal.compactWidgetOpen}<ArrowIcon diagonal /></a>
           </div> : <>
           {!widgetLoaded && <p className="booking-widget-loading" role="status">{dict.bookingModal.widgetLoading}</p>}
+          {/* BananaDesk's widget currently logs a SyntaxError from its own classic inline import; the provider owns that source. */}
           <iframe
             key={widgetAttempt}
             className="booking-widget-frame"
@@ -269,7 +270,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
             title={dict.bookingModal.widgetTitle}
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
-            sandbox="allow-scripts allow-forms allow-same-origin"
+            sandbox="allow-scripts allow-forms allow-same-origin allow-top-navigation-by-user-activation"
             allow="payment"
             onLoad={() => setWidgetLoaded(true)}
           />
