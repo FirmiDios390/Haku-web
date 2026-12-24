@@ -250,6 +250,8 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
         {isDateStep ? <div ref={widgetContainerRef} className="booking-modal-widget" data-loaded={widgetLoaded ? "true" : undefined}>
           {!widgetLoaded && <p className="booking-widget-loading" role="status">{dict.bookingModal.widgetLoading}</p>}
           {/* BananaDesk's widget currently logs a SyntaxError from its own classic inline import; the provider owns that source. */}
+          {/* WebKit blocks BananaDesk's async search redirect with user-activation-only navigation.
+              This grants the widget permission to navigate the top-level page without a gesture. */}
           <iframe
             key={widgetAttempt}
             className="booking-widget-frame"
@@ -257,7 +259,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
             title={dict.bookingModal.widgetTitle}
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
-            sandbox="allow-scripts allow-forms allow-same-origin allow-top-navigation-by-user-activation"
+            sandbox="allow-scripts allow-forms allow-same-origin allow-top-navigation"
             allow="payment"
             onLoad={() => setWidgetLoaded(true)}
           />
