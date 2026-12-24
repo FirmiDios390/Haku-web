@@ -36,7 +36,6 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   const [widgetLoaded, setWidgetLoaded] = useState(false);
   const [widgetTimedOut, setWidgetTimedOut] = useState(false);
   const [widgetAttempt, setWidgetAttempt] = useState(0);
-  const [compactWidgetViewport, setCompactWidgetViewport] = useState(false);
   const widgetContainerRef = useRef<HTMLDivElement>(null);
   const previousStepRef = useRef<BookingStep>("conditions");
 
@@ -113,15 +112,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   }, []);
 
   useEffect(() => {
-    const compactViewport = window.matchMedia("(max-width: 349px)");
-    const updateCompactViewport = () => setCompactWidgetViewport(compactViewport.matches);
-    updateCompactViewport();
-    compactViewport.addEventListener("change", updateCompactViewport);
-    return () => compactViewport.removeEventListener("change", updateCompactViewport);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen || bookingStep !== "dates" || compactWidgetViewport) return;
+    if (!isOpen || bookingStep !== "dates") return;
     const container = widgetContainerRef.current;
     if (!container || typeof ResizeObserver === "undefined") return;
 
@@ -144,11 +135,11 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
       observer.disconnect();
       if (resizeTimer) clearTimeout(resizeTimer);
     };
-  }, [bookingStep, compactWidgetViewport, isOpen]);
+  }, [bookingStep, isOpen]);
 
   useEffect(() => {
     if (widgetTimeoutRef.current) clearTimeout(widgetTimeoutRef.current);
-    if (!isOpen || bookingStep !== "dates" || widgetLoaded || compactWidgetViewport) return;
+    if (!isOpen || bookingStep !== "dates" || widgetLoaded) return;
 
     // A missing iframe load event can indicate a stalled request. The load event
     // itself is not treated as proof that the cross-origin booking flow works.
@@ -157,7 +148,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
       if (widgetTimeoutRef.current) clearTimeout(widgetTimeoutRef.current);
       widgetTimeoutRef.current = null;
     };
-  }, [bookingStep, compactWidgetViewport, isOpen, widgetAttempt, widgetLoaded]);
+  }, [bookingStep, isOpen, widgetAttempt, widgetLoaded]);
 
   const finishClose = useCallback(() => {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
@@ -257,10 +248,6 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
           <button ref={closeRef} type="button" className="booking-modal-close" aria-label={dict.bookingModal.close} onClick={() => closeBooking()}><X aria-hidden="true" /></button>
         </header>
         {isDateStep ? <div ref={widgetContainerRef} className="booking-modal-widget" data-loaded={widgetLoaded ? "true" : undefined}>
-          {compactWidgetViewport ? <div className="booking-widget-compact">
-            <p>{dict.bookingModal.compactWidgetNotice}</p>
-            <a className="button button-blue" href={site.bookingEngineEmbedUrl} target="_blank" rel="noopener noreferrer">{dict.bookingModal.compactWidgetOpen}<ArrowIcon diagonal /></a>
-          </div> : <>
           {!widgetLoaded && <p className="booking-widget-loading" role="status">{dict.bookingModal.widgetLoading}</p>}
           {/* BananaDesk's widget currently logs a SyntaxError from its own classic inline import; the provider owns that source. */}
           <iframe
@@ -281,7 +268,6 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
               <button type="button" className="booking-widget-wait" onClick={() => setWidgetTimedOut(false)}>{dict.bookingModal.keepWaiting}</button>
             </div>
           </div>}
-          </>}
         </div> : <div className="booking-modal-scroll">
           <StaySchedule info={hostelInfo.stay} labels={dict.stay} variant="modal" />
           <StayRates info={hostelInfo.stay} labels={dict.stay} variant="modal" />
