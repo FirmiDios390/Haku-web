@@ -7,6 +7,7 @@ import { homePath, roomsPath, site, type Locale } from "@/config/site";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { BookingLink } from "@/components/BookingLink";
 import { ArrowIcon, InstagramIcon } from "./Icons";
+import { rememberLocale } from "../../hosting/language-preference.mjs";
 
 export function Header({ locale, dict, languageHref }: { locale: Locale; dict: Dictionary; languageHref: string }) {
   const [open, setOpen] = useState(false);
@@ -38,8 +39,7 @@ export function Header({ locale, dict, languageHref }: { locale: Locale; dict: D
     };
   }, [open]);
   const switchLanguage = () => {
-    const secure = window.location.protocol === "https:" ? ";Secure" : "";
-    document.cookie = `haku_locale=${locale === "es" ? "en" : "es"};path=/;max-age=31536000;samesite=lax${secure}`;
+    rememberLocale(locale === "es" ? "en" : "es");
     setOpen(false);
   };
   const followNavigation = (event: MouseEvent<HTMLAnchorElement>, href: string) => {

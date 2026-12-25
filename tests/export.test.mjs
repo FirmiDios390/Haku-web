@@ -35,11 +35,11 @@ const expectedMetadata = {
 
 test("locale redirects are temporary, same-origin, validated and never shared-cached", () => {
   const cases = [
-    ["/", {}, "/es"],
+    ["/", {}, "/en"],
     ["/", { "accept-language": "en-US,en;q=0.9" }, "/en"],
     ["/lima?utm_source=demo", { cookie: "other=1; haku_locale=es", "accept-language": "en" }, "/es?utm_source=demo"],
     ["/lima/", { cookie: "haku_locale=en" }, "/en"],
-    ["/?next=https://example.invalid", { cookie: "haku_locale=//example.invalid", "accept-language": "enochian" }, "/es?next=https://example.invalid"],
+    ["/?next=https://example.invalid", { cookie: "haku_locale=//example.invalid", "accept-language": "enochian" }, "/en?next=https://example.invalid"],
     ["/", { cookie: "haku_locale=%65n", "accept-language": "es-PE" }, "/es"],
   ];
   for (const [path, headers, expected] of cases) {
@@ -50,10 +50,37 @@ test("locale redirects are temporary, same-origin, validated and never shared-ca
     assert.equal(response.headers.get("vary"), "Cookie, Accept-Language");
     assert.equal(response.headers.get("x-frame-options"), "DENY");
   }
-  for (const path of ["/es", "/en/rooms", "/_next/image", "/robots.txt", "/otro"]) {
+  for (const path of ["/es", "/en", "/es/habitaciones", "/en/rooms", "/_next/image", "/robots.txt", "/otro"]) {
     assert.equal(localeRedirect(new Request(`https://example.test${path}`)).status, 404);
   }
   assert.equal(localeRedirect(new Request("https://branch.project.pages.dev/")).headers.get("x-robots-tag"), "noindex");
+});
+
+test("locale negotiation respects browser priorities and explicit preferences", () => {
+  const cases = [
+    ...["es-PE", "es-ES", "es-MX"].map((language) => [language, "/es"]),
+    ...["en-US", "en-GB", "fr-FR", "de-DE", "pt-BR", "it-IT", "ja-JP", ""].map((language) => [language, "/en"]),
+    ["es;q=0.2, en;q=0.9", "/en"],
+    ["en;q=0.2, es-MX;q=0.9", "/es"],
+    ["fr-FR, es;q=0.9", "/en"],
+    ["es;q=0, fr;q=0.1", "/en"],
+    ["es;q=0", "/en"],
+    ["es;q=0.8, en;q=0.8", "/es"],
+    ["en;q=0.8, es;q=0.8", "/en"],
+    ["es;q=2, en;q=0.3", "/en"],
+    ["*;q=0.9, es;q=0.5", "/en"],
+    ["es-PE", "/en", "haku_locale=en"],
+    ["en-GB", "/es", "theme=light; haku_locale=es"],
+    ["es-PE", "/es", "haku_locale=invalid"],
+  ];
+  for (const [language, expected, cookie] of cases) {
+    const headers = new Headers();
+    if (language) headers.set("Accept-Language", language);
+    if (cookie) headers.set("Cookie", cookie);
+    const response = localeRedirect(new Request("https://example.test/", { headers }));
+    assert.equal(response.headers.get("location"), expected, `${language} / ${cookie ?? "no preference"}`);
+    assert.equal(response.headers.has("set-cookie"), false);
+  }
 });
 
 test("Pages invokes Functions only for the language entries, which have static fallbacks", async () => {
@@ -95,7 +122,7 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
     assert.equal(new URL(canonical).pathname, `/${path}`);
     assert.match(html, new RegExp(`hrefLang="es" href="[^"]+/${es}"`, "i"));
     assert.match(html, new RegExp(`hrefLang="en" href="[^"]+/${en}"`, "i"));
-    assert.match(html, new RegExp(`hrefLang="x-default" href="[^"]+/${es}"`, "i"));
+    assert.match(html, new RegExp(`hrefLang="x-default" href="[^"]+/${en}"`, "i"));
     assert.match(html, /property="og:title"/);
     assert.match(html, /property="og:locale"/);
     assert.equal([...html.matchAll(/id="main-content"/g)].length, 1);
@@ -181,6 +208,13 @@ test("sitemap contains exactly the four canonical URLs; robots separates search 
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url));
   assert.ok(sitemapUrls.every((url) => url.origin === siteOrigin));
   assert.deepEqual(sitemapUrls.map((url) => url.pathname).sort(), pages.map(([path]) => `/${path}`).sort());
+  for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const path = new URL(entry.match(/<loc>([^<]+)<\/loc>/)[1]).pathname.slice(1);
+    const [, , es, en] = pages.find(([page]) => page === path);
+    for (const [lang, alternate] of [["es", es], ["en", en], ["x-default", en]]) {
+      assert.ok(entry.includes(`hreflang="${lang}" href="${siteOrigin}/${alternate}"`));
+    }
+  }
   const robots = await read("robots.txt");
   assert.match(robots, /User-Agent: OAI-SearchBot\s+Allow: \//i);
   assert.match(robots, /User-Agent: GPTBot\s+Disallow: \//i);

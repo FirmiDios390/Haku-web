@@ -30,7 +30,7 @@ export function localizedMetadata(locale: Locale, page: "home" | "rooms", title:
     robots: { index: siteIndexable, follow: true },
     alternates: {
       canonical,
-      languages: { es: canonicalUrl(route("es")), en: canonicalUrl(route("en")), "x-default": canonicalUrl(route("es")) },
+      languages: { es: canonicalUrl(route("es")), en: canonicalUrl(route("en")), "x-default": canonicalUrl(route("en")) },
     },
     openGraph: {
       type: "website",
