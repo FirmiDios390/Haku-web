@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import { site } from "@/config/site";
 import { getHostelInformation } from "@/config/hostelInfo";
+import { trackAnalyticsEvent } from "@/config/analytics";
 import { useDialogExit } from "@/components/useDialogExit";
 
 type ServicesCopy = ReturnType<typeof getHostelInformation>["services"];
@@ -82,7 +83,7 @@ export function ServicesDialog({ services }: { services: ServicesCopy }) {
         </div>
         <footer className="services-dialog-footer">
           <p>{services.disclaimer}</p>
-          <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{services.whatsapp}</a>
+          <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackAnalyticsEvent("whatsapp_click", { button_location: "services_dialog" })}><MessageCircle aria-hidden="true" />{services.whatsapp}</a>
         </footer>
       </section>
     </dialog>

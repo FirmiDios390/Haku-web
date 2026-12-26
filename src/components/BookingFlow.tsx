@@ -6,7 +6,7 @@ import { ArrowIcon } from "@/components/Icons";
 import { BookingFlowContext } from "@/components/BookingFlowContext";
 import { StayPolicies, StayRates, StaySchedule } from "@/components/StayDetails";
 import { getHostelInformation } from "@/config/hostelInfo";
-import { trackBookingInteraction } from "@/config/analytics";
+import { trackAnalyticsEvent } from "@/config/analytics";
 import { homePath, site, type Locale } from "@/config/site";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -25,6 +25,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   const checkDatesRef = useRef<HTMLButtonElement>(null);
   const backToConditionsRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const buttonLocationRef = useRef("other");
   const restoreFocusRef = useRef(true);
   const afterCloseRef = useRef<(() => void) | undefined>(undefined);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -42,6 +43,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   const openBooking = useCallback((trigger: HTMLElement) => {
     if (dialogRef.current?.open || isOpen) return;
     triggerRef.current = trigger;
+    buttonLocationRef.current = trigger.dataset.bookingLocation ?? "other";
     restoreFocusRef.current = true;
     afterCloseRef.current = undefined;
     setBookingStep("conditions");
@@ -84,7 +86,6 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
     if (scrollbarWidth) body.style.paddingRight = `${scrollbarWidth}px`;
 
     dialog.showModal();
-    trackBookingInteraction("booking_modal_open");
     requestAnimationFrame(() => closeRef.current?.focus());
 
     return () => {
@@ -197,7 +198,7 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
   const contextValue = useMemo(() => ({ openBooking }), [openBooking]);
 
   const showDateSelector = () => {
-    trackBookingInteraction("booking_engine_open");
+    trackAnalyticsEvent("booking_widget_open", { button_location: buttonLocationRef.current });
     setWidgetLoaded(false);
     setWidgetTimedOut(false);
     setWidgetAttempt(0);
@@ -281,8 +282,8 @@ export function BookingFlow({ children, locale, dict }: BookingFlowProps) {
           <p>{isDateStep ? dict.bookingModal.redirectNotice : dict.bookingModal.helper}</p>
           {isDateStep && <div className="booking-widget-fallback">
             <span>{dict.bookingModal.fallbackHelp}</span>
-            <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer">{dict.bookingModal.openBookingExternally}</a>
-            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">{dict.bookingModal.contactReception}</a>
+            <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackAnalyticsEvent("booking_external_click", { button_location: "booking_modal_fallback" })}>{dict.bookingModal.openBookingExternally}</a>
+            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackAnalyticsEvent("whatsapp_click", { button_location: "booking_modal_fallback" })}>{dict.bookingModal.contactReception}</a>
           </div>}
         </footer>
       </section>

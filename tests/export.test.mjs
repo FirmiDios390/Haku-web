@@ -237,6 +237,15 @@ test("privacy preferences are available in both localized footers without loadin
   assert.doesNotMatch(spanish + english, /googletagmanager\.com\/gtag\/js/);
 });
 
+test("the nine Analytics events remain consent-gated and GA4 collection stays disabled", async () => {
+  const analytics = await readFile(new URL("../src/config/analytics.ts", import.meta.url), "utf8");
+  assert.match(analytics, /GA_CONSENT_GRANTED\s*=\s*false/);
+  assert.match(analytics, /localStorage\.getItem\("haku_analytics_consent"\)\s*===\s*"granted"/);
+  for (const event of ["booking_click", "booking_widget_open", "booking_external_click", "whatsapp_click", "room_view", "room_click", "language_change", "directions_click", "instagram_click"]) {
+    assert.ok(analytics.includes(`"${event}"`), `${event} is part of the supported event contract`);
+  }
+});
+
 test("sitemap contains the six localized canonical URLs; robots separates search and training", async () => {
   const sitemap = await read("sitemap.xml");
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url));

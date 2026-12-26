@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { homePath, roomsPath, site, type Locale } from "@/config/site";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { BookingLink } from "@/components/BookingLink";
+import { trackAnalyticsEvent } from "@/config/analytics";
 import { ArrowIcon, InstagramIcon } from "./Icons";
 import { rememberLocale } from "../../hosting/language-preference.mjs";
 
@@ -39,6 +40,7 @@ export function Header({ locale, dict, languageHref }: { locale: Locale; dict: D
     };
   }, [open]);
   const switchLanguage = () => {
+    trackAnalyticsEvent("language_change", { target_language: locale === "es" ? "en" : "es" });
     rememberLocale(locale === "es" ? "en" : "es");
     setOpen(false);
   };
@@ -62,7 +64,7 @@ export function Header({ locale, dict, languageHref }: { locale: Locale; dict: D
         </nav>
         <div className="header-actions">
           <a className="language-switch" href={languageHref} hrefLang={locale === "es" ? "en" : "es"} onClick={switchLanguage}>{locale === "es" ? "EN" : "ES"}</a>
-          <BookingLink className="button button-blue header-book">{dict.nav.book}</BookingLink>
+          <BookingLink className="button button-blue header-book" buttonLocation="header">{dict.nav.book}</BookingLink>
           <button ref={menuToggleRef} type="button" className={`menu-toggle ${open ? "is-open" : ""}`} aria-label={open ? dict.nav.close : dict.nav.menu} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}><span /><span /></button>
         </div>
       </div>
@@ -70,8 +72,8 @@ export function Header({ locale, dict, languageHref }: { locale: Locale; dict: D
         {navigation.map((item, index) => <Link key={item.href} href={item.href} onClick={(event) => followNavigation(event, item.href)}><span>0{index + 1}</span>{item.label}<ArrowIcon diagonal /></Link>)}
         <div className="mobile-menu-bottom">
           <a href={languageHref} onClick={switchLanguage}>{locale === "es" ? "English" : "Español"}</a>
-          <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><InstagramIcon /> Instagram</a>
-          <BookingLink onOpen={() => setOpen(false)}>{dict.nav.book}</BookingLink>
+          <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" onClick={() => { trackAnalyticsEvent("instagram_click", { button_location: "mobile_menu" }); setOpen(false); }}><InstagramIcon /> Instagram</a>
+          <BookingLink buttonLocation="mobile_menu" onOpen={() => setOpen(false)}>{dict.nav.book}</BookingLink>
         </div>
       </nav>
     </header>

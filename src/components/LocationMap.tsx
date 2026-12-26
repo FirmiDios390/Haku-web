@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { ExpressionSpecification, FilterSpecification } from "@maplibre/maplibre-gl-style-spec";
 import { site, type Locale } from "@/config/site";
+import { trackAnalyticsEvent } from "@/config/analytics";
 
 // Coordinates match the verified HAKU HOSTEL pin from its Google Maps place URL.
 const hostelCoordinates: [number, number] = [-77.0418517, -12.1204657];
@@ -163,6 +164,6 @@ export function LocationMap({ locale }: { locale: Locale }) {
   }, [locale]);
 
   return <div className="editorial-map" ref={containerRef} role="region" aria-label={locale === "es" ? "Mapa de ubicación de HAKU HOSTEL" : "HAKU HOSTEL location map"}>
-    <div className="map-fallback"><strong>HAKU HOSTEL</strong><span>{site.address}</span><a href={site.googleMapsUrl} target="_blank" rel="noopener noreferrer">{locale === "es" ? "Abrir indicaciones en Google Maps" : "Get directions in Google Maps"}</a></div>
+    <div className="map-fallback"><strong>HAKU HOSTEL</strong><span>{site.address}</span><a href={site.googleMapsUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackAnalyticsEvent("directions_click", { button_location: "map_fallback" })}>{locale === "es" ? "Abrir indicaciones en Google Maps" : "Get directions in Google Maps"}</a></div>
   </div>;
 }

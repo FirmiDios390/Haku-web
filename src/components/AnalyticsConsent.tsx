@@ -47,6 +47,7 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "en" }) {
       localStorage.setItem(CONSENT_KEY, choice);
     } catch {}
     if (choice === "denied") clearAccessibleAnalyticsCookies();
+    window.dispatchEvent(new CustomEvent("haku:consent-change", { detail: { choice } }));
     setVisible(false);
   };
   return <aside className="analytics-consent" aria-labelledby="analytics-consent-title" aria-describedby="analytics-consent-copy">

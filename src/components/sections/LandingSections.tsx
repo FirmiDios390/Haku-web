@@ -9,6 +9,7 @@ import { BookingLink } from "@/components/BookingLink";
 import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { ServicesDialog } from "@/components/ServicesDialog";
 import { LocationMap } from "@/components/LocationMap";
+import { TrackedAnalyticsLink } from "@/components/TrackedAnalyticsLink";
 import { StayPolicies, StayRates, StaySchedule } from "@/components/StayDetails";
 import { getHostelInformation } from "@/config/hostelInfo";
 import { roomsPath, site, type Locale } from "@/config/site";
@@ -34,7 +35,7 @@ export function HeroSection({ locale, dict }: SectionProps) {
       <p className="eyebrow"><span />{dict.hero.eyebrow}</p>
       <h1 id="hero-title"><span className="hero-title-mask"><span>{dict.hero.title}</span></span>{" "}<span className="hero-title-mask"><em>{dict.hero.accent}</em></span></h1>
       <p className="hero-text">{dict.hero.body}</p>
-      <div className="hero-actions"><BookingLink className="button button-blue">{dict.hero.cta}</BookingLink><a className="button button-terracotta" href="#gallery">{dict.hero.galleryCta}<ArrowIcon diagonal /></a></div>
+      <div className="hero-actions"><BookingLink className="button button-blue" buttonLocation="hero">{dict.hero.cta}</BookingLink><a className="button button-terracotta" href="#gallery">{dict.hero.galleryCta}<ArrowIcon diagonal /></a></div>
     </div>
     <div className="hero-media"><figure className="hero-visual">
       <div className="hero-picture">
@@ -63,7 +64,7 @@ export function RoomsPreview({ locale, dict }: SectionProps) {
   ];
   return <section id="rooms" className="section rooms" aria-labelledby="rooms-title"><div className="shell rooms-layout">
     <div className="rooms-intro"><div><div className="section-kicker">{dict.rooms.kicker}</div><h2 id="rooms-title">{dict.rooms.title}<br /><em>{dict.rooms.accent}</em></h2><p>{dict.rooms.intro}</p></div><Link className="text-link" href={`${roomsPath(locale)}#rooms-top`}>{dict.rooms.seeAll}<ArrowIcon diagonal /></Link></div>
-    <div className="rooms-showcase">{rooms.map((room) => <article className="room-feature" key={room.copy.title}><div className="room-feature-image"><StaticPhoto src={room.image} alt={room.copy.alt} sizes="(max-width: 699px) 100vw, 50vw" className="cover-image" /></div><div className="room-feature-body"><div><h3>{room.copy.title}</h3><p>{room.copy.description}</p></div><BookingLink className="room-book-link">{dict.rooms.book}</BookingLink></div></article>)}</div>
+    <div className="rooms-showcase">{rooms.map((room, index) => <article className="room-feature" key={room.copy.title}><div className="room-feature-image"><StaticPhoto src={room.image} alt={room.copy.alt} sizes="(max-width: 699px) 100vw, 50vw" className="cover-image" /></div><div className="room-feature-body"><div><h3>{room.copy.title}</h3><p>{room.copy.description}</p></div><BookingLink className="room-book-link" buttonLocation="rooms" roomType={index === 0 ? "shared" : "private"}>{dict.rooms.book}</BookingLink></div></article>)}</div>
     <p className="source-note">{dict.rooms.verified}</p>
   </div></section>;
 }
@@ -112,7 +113,7 @@ export function StayInfoSection({ locale, dict }: SectionProps) {
   return <section id="stay-info" className="section stay-info" aria-labelledby="stay-title"><div className="shell stay-grid">
     <div className="stay-intro"><div className="section-kicker">{dict.stay.kicker}</div><h2 id="stay-title">{dict.stay.title}<br /><em>{dict.stay.accent}</em></h2><p>{dict.stay.body}</p></div>
     <div className="stay-columns"><div className="stay-primary"><StaySchedule info={stay} labels={dict.stay} /><StayRates info={stay} labels={dict.stay} /></div><StayPolicies info={stay} labels={dict.stay} /></div>
-    <a className="stay-reception-contact" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />{dict.stay.contactReception}</a>
+    <TrackedAnalyticsLink className="stay-reception-contact" href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" eventName="whatsapp_click" buttonLocation="stay_info"><MessageCircle aria-hidden="true" />{dict.stay.contactReception}</TrackedAnalyticsLink>
   </div></section>;
 }
 
@@ -125,11 +126,11 @@ export function GallerySection({ dict }: SectionProps) {
 
 export function LocationSection({ locale, dict }: SectionProps) {
   return <section id="location" className="section location" aria-labelledby="location-title"><div className="shell location-grid">
-    <div className="location-copy"><div className="section-kicker">{dict.location.kicker}</div><h2 id="location-title">{dict.location.title}<br /><em>{dict.location.accent}</em></h2><p>{dict.location.body}</p><address>{site.address}</address><a className="button button-outline" href={site.googleMapsUrl} target="_blank" rel="noopener noreferrer">{dict.location.open}<Navigation {...iconProps} /></a></div>
+    <div className="location-copy"><div className="section-kicker">{dict.location.kicker}</div><h2 id="location-title">{dict.location.title}<br /><em>{dict.location.accent}</em></h2><p>{dict.location.body}</p><address>{site.address}</address><TrackedAnalyticsLink className="button button-outline" href={site.googleMapsUrl} target="_blank" rel="noopener noreferrer" eventName="directions_click" buttonLocation="location_section">{dict.location.open}<Navigation {...iconProps} /></TrackedAnalyticsLink></div>
     <LocationMap locale={locale} />
   </div></section>;
 }
 
 export function FinalCtaSection({ dict }: SectionProps) {
-  return <section id="cta-title" className="final-cta" aria-labelledby="cta-heading"><div className="shell cta-panel" data-reveal="cta"><span className="cta-shape" aria-hidden="true" /><div><div className="section-kicker">{dict.cta.kicker}</div><h2 id="cta-heading">{dict.cta.title} <em>{dict.cta.accent}</em></h2><p>{dict.cta.body}</p></div><div className="cta-actions"><BookingLink className="button button-white">{dict.cta.book}</BookingLink><a className="instagram-link" href={site.instagramUrl} target="_blank" rel="noopener noreferrer"><InstagramIcon />{dict.cta.instagram}</a></div></div></section>;
+  return <section id="cta-title" className="final-cta" aria-labelledby="cta-heading"><div className="shell cta-panel" data-reveal="cta"><span className="cta-shape" aria-hidden="true" /><div><div className="section-kicker">{dict.cta.kicker}</div><h2 id="cta-heading">{dict.cta.title} <em>{dict.cta.accent}</em></h2><p>{dict.cta.body}</p></div><div className="cta-actions"><BookingLink className="button button-white" buttonLocation="final_cta">{dict.cta.book}</BookingLink><TrackedAnalyticsLink className="instagram-link" href={site.instagramUrl} target="_blank" rel="noopener noreferrer" eventName="instagram_click" buttonLocation="final_cta"><InstagramIcon />{dict.cta.instagram}</TrackedAnalyticsLink></div></div></section>;
 }
