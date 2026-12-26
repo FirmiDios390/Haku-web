@@ -29,7 +29,7 @@ export type Dictionary = {
     widgetSlow: string; retryWidget: string; keepWaiting: string; openBookingExternally: string; contactReception: string; fallbackHelp: string;
   };
   cta: { kicker: string; title: string; accent: string; body: string; book: string; instagram: string };
-  footer: { tagline: string; rooms: string; experience: string; location: string; info: string; contact: string; top: string; rights: string };
+  footer: { tagline: string; rooms: string; experience: string; location: string; info: string; privacy: string; preferences: string; contact: string; top: string; rights: string };
 };
 
 const es: Dictionary = {
@@ -69,7 +69,7 @@ const es: Dictionary = {
     fallbackHelp: "¿No funciona el selector?",
   },
   cta: { kicker: "Tu próxima parada", title: "¿Listo para", accent: "vivir Lima?", body: "Reserva tu estancia en HAKU y empieza tu próxima aventura desde Miraflores.", book: "Reservar ahora", instagram: "Seguir en Instagram" },
-  footer: { tagline: "Un lugar para llegar.\nUn lugar para conectar.", rooms: "Habitaciones", experience: "Conoce HAKU", location: "Ubicación", info: "Antes de reservar", contact: "Instagram", top: "Volver arriba", rights: "Todos los derechos reservados." },
+  footer: { tagline: "Un lugar para llegar.\nUn lugar para conectar.", rooms: "Habitaciones", experience: "Conoce HAKU", location: "Ubicación", info: "Antes de reservar", privacy: "Política de privacidad", preferences: "Preferencias de privacidad", contact: "Instagram", top: "Volver arriba", rights: "Todos los derechos reservados." },
 };
 
 const en: Dictionary = {
@@ -109,7 +109,7 @@ const en: Dictionary = {
     fallbackHelp: "Is the selector not working?",
   },
   cta: { kicker: "Your next stop", title: "Ready to", accent: "experience Lima?", body: "Book your stay at HAKU and start your next adventure from Miraflores.", book: "Book now", instagram: "Follow on Instagram" },
-  footer: { tagline: "A place to arrive.\nA place to connect.", rooms: "Rooms", experience: "Discover HAKU", location: "Location", info: "Before booking", contact: "Instagram", top: "Back to top", rights: "All rights reserved." },
+  footer: { tagline: "A place to arrive.\nA place to connect.", rooms: "Rooms", experience: "Discover HAKU", location: "Location", info: "Before booking", privacy: "Privacy policy", preferences: "Privacy preferences", contact: "Instagram", top: "Back to top", rights: "All rights reserved." },
 };
 
 const dictionaries = { es, en } satisfies Record<Locale, Dictionary>;

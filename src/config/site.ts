@@ -15,6 +15,7 @@ export const site = {
   instagramUrl: "https://www.instagram.com/haku.hostel/",
   whatsappDisplay: "+51 970 695 403",
   whatsappUrl: "https://wa.me/51970695403",
+  privacyEmail: "haku.lima304@gmail.com",
   address: "C. Comandante Juan G. Moore 304, Miraflores 15074, Perú",
   googleMapsUrl: "https://www.google.com/maps/place/HAKU+HOSTEL+Lima/@-12.1204657,-77.0444266,17z/data=!3m1!4b1!4m9!3m8!1s0x9105c90040859e27:0x71e8fa7cbf80a7a9!5m2!4m1!1i2!8m2!3d-12.1204657!4d-77.0418517!16s%2Fg%2F11x84k3qbx?entry=ttu&g_ep=EgoyMDI2MTExNS4wIKXMDSoASAFQAw%3D%3D",
   mapEmbedUrl: "https://www.google.com/maps?q=HAKU+HOSTEL+Lima,+C.+Comandante+Juan+G.+Moore+304,+Miraflores+15074,+Peru&z=16&output=embed",
@@ -73,3 +74,4 @@ export function isLocale(value: string): value is Locale {
 
 export const homePath = (locale: Locale) => `/${locale}`;
 export const roomsPath = (locale: Locale) => locale === "es" ? `/${locale}/habitaciones` : `/${locale}/rooms`;
+export const privacyPath = (locale: Locale) => `/${locale}/privacy`;

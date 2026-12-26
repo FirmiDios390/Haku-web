@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { homePath, roomsPath, site, type Locale } from "@/config/site";
+import { homePath, privacyPath, roomsPath, site, type Locale } from "@/config/site";
 import { getHostelInformation } from "@/config/hostelInfo";
 import { getDictionary } from "@/i18n/dictionaries";
 
@@ -41,6 +41,38 @@ export function localizedMetadata(locale: Locale, page: "home" | "rooms", title:
       locale: locale === "es" ? "es_PE" : "en_US",
       alternateLocale: locale === "es" ? "en_US" : "es_PE",
       images: [{ url: canonicalUrl(ogImage) }],
+    },
+  };
+}
+
+export function privacyMetadata(locale: Locale): Metadata {
+  const title = locale === "es" ? "Política de privacidad | HAKU HOSTEL" : "Privacy policy | HAKU HOSTEL";
+  const description = locale === "es"
+    ? "Información de privacidad de HAKU HOSTEL: responsable, elección de analítica, servicios externos y derechos sobre datos personales."
+    : "HAKU HOSTEL privacy information: controller, analytics choice, external services and personal data rights.";
+  const canonical = canonicalUrl(privacyPath(locale));
+
+  return {
+    title,
+    description,
+    robots: { index: siteIndexable, follow: true },
+    alternates: {
+      canonical,
+      languages: {
+        es: canonicalUrl(privacyPath("es")),
+        en: canonicalUrl(privacyPath("en")),
+        "x-default": canonicalUrl(privacyPath("en")),
+      },
+    },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      siteName: site.name,
+      title,
+      description,
+      locale: locale === "es" ? "es_PE" : "en_US",
+      alternateLocale: locale === "es" ? "en_US" : "es_PE",
+      images: [{ url: canonicalUrl(site.images.entrance) }],
     },
   };
 }

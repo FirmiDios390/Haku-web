@@ -203,14 +203,52 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
   }
 });
 
-test("sitemap contains exactly the four canonical URLs; robots separates search and training", async () => {
+test("the bilingual privacy policy is statically exported with reciprocal SEO metadata and no Analytics tag", async () => {
+  const privacyPages = [
+    ["es/privacy", "es", "Política de privacidad | HAKU HOSTEL", "Privacy policy | HAKU HOSTEL"],
+    ["en/privacy", "en", "Política de privacidad | HAKU HOSTEL", "Privacy policy | HAKU HOSTEL"],
+  ];
+  for (const [path, locale, esTitle, enTitle] of privacyPages) {
+    const html = await read(`${path}.html`);
+    const title = locale === "es" ? esTitle : enTitle;
+    assert.ok(html.includes(`<title>${title}</title>`), `${path} title`);
+    assert.match(html, new RegExp(`<html lang="${locale}"`));
+    assert.match(html, expectedRobots);
+    assert.ok(html.includes(`rel="canonical" href="${siteOrigin}/${path}"`), `${path} canonical`);
+    assert.ok(html.includes(`hrefLang="es" href="${siteOrigin}/es/privacy"`));
+    assert.ok(html.includes(`hrefLang="en" href="${siteOrigin}/en/privacy"`));
+    assert.ok(html.includes(`hrefLang="x-default" href="${siteOrigin}/en/privacy"`));
+    assert.ok(html.includes("SERVICIOS GENERALES MARGARA PERU E.I.R.L."));
+    assert.ok(html.includes("20613923498"));
+    assert.ok(html.includes("haku.lima304@gmail.com"));
+    assert.match(html, /Google Analytics/);
+    assert.match(html, /BananaDesk/);
+    assert.match(html, /OpenFreeMap/);
+    assert.match(html, /Política de privacidad|Privacy policy/);
+    assert.doesNotMatch(html, /googletagmanager\.com\/gtag\/js/);
+  }
+});
+
+test("privacy preferences are available in both localized footers without loading GA4", async () => {
+  const spanish = await read("es.html");
+  const english = await read("en.html");
+  assert.match(spanish, /Preferencias de privacidad/);
+  assert.match(english, /Privacy preferences/);
+  assert.doesNotMatch(spanish + english, /googletagmanager\.com\/gtag\/js/);
+});
+
+test("sitemap contains the six localized canonical URLs; robots separates search and training", async () => {
   const sitemap = await read("sitemap.xml");
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url));
   assert.ok(sitemapUrls.every((url) => url.origin === siteOrigin));
-  assert.deepEqual(sitemapUrls.map((url) => url.pathname).sort(), pages.map(([path]) => `/${path}`).sort());
+  const expectedPaths = [...pages.map(([path]) => `/${path}`), "/es/privacy", "/en/privacy"];
+  assert.deepEqual(sitemapUrls.map((url) => url.pathname).sort(), expectedPaths.sort());
   for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
     const path = new URL(entry.match(/<loc>([^<]+)<\/loc>/)[1]).pathname.slice(1);
-    const [, , es, en] = pages.find(([page]) => page === path);
+    const page = pages.find(([candidate]) => candidate === path);
+    const es = page?.[2] ?? (path.endsWith("/privacy") ? "es/privacy" : undefined);
+    const en = page?.[3] ?? (path.endsWith("/privacy") ? "en/privacy" : undefined);
+    assert.ok(es && en, `${path} sitemap alternates`);
     for (const [lang, alternate] of [["es", es], ["en", en], ["x-default", en]]) {
       assert.ok(entry.includes(`hreflang="${lang}" href="${siteOrigin}/${alternate}"`));
     }

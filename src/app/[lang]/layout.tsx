@@ -14,6 +14,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { BookingFlow } from "@/components/BookingFlow";
 import { siteOrigin } from "@/config/seo";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
@@ -28,5 +29,5 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
-  return <html lang={lang} data-scroll-behavior="smooth"><body><a className="skip-link" href="#main-content">{lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><BookingFlow locale={lang} dict={dict}>{children}</BookingFlow><GoogleAnalytics /><span className="sr-only">{dict.metadata.description}</span></body></html>;
+  return <html lang={lang} data-scroll-behavior="smooth"><body><a className="skip-link" href="#main-content">{lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><BookingFlow locale={lang} dict={dict}>{children}</BookingFlow><GoogleAnalytics /><AnalyticsConsent locale={lang} /><span className="sr-only">{dict.metadata.description}</span></body></html>;
 }
