@@ -1,8 +1,8 @@
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
 export const GA_OFFICIAL_ORIGIN = "https://haku-hostel.com";
 export const GA_CONSENT_STORAGE_KEY = "haku_analytics_consent";
-// Manual kill switch: keep false until the owner completes the GA4 setup and approves activation.
-export const GA_COLLECTION_ENABLED = false;
+// GA4 is enabled only for the official origin and only after the stored analytics consent is granted.
+export const GA_COLLECTION_ENABLED = true;
 
 type Gtag = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };

@@ -52,7 +52,7 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "en" }) {
   return <aside className="analytics-consent" aria-labelledby="analytics-consent-title" aria-describedby="analytics-consent-copy">
     <div className="analytics-consent-copy">
       <strong id="analytics-consent-title">{es ? "Privacidad y cookies" : "Privacy and cookies"}</strong>
-      <p id="analytics-consent-copy">{es ? "Cuando se active, Google Analytics 4 usará cookies de análisis con tu permiso para medir visitas e interacciones en HAKU." : "Once activated, Google Analytics 4 will use analytics cookies with your consent to measure visits and interactions at HAKU."}</p>
+      <p id="analytics-consent-copy">{es ? "Google Analytics 4 usa cookies de análisis, solo con tu consentimiento, para medir visitas e interacciones en HAKU." : "Google Analytics 4 uses analytics cookies, only with your consent, to measure visits and interactions at HAKU."}</p>
       <Link className="analytics-consent-policy" href={privacyPath(locale)}>{es ? "Leer la política de privacidad" : "Read the privacy policy"}</Link>
     </div>
     <div className="analytics-consent-actions">

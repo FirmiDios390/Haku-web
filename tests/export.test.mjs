@@ -240,9 +240,9 @@ test("privacy preferences are available in both localized footers without loadin
   assert.doesNotMatch(spanish + english, /googletagmanager\.com\/gtag\/js/);
 });
 
-test("the nine Analytics events remain consent-gated and GA4 collection stays disabled", async () => {
+test("the nine Analytics events and page views are consent- and production-origin-gated", async () => {
   const analytics = await readFile(new URL("../src/config/analytics.ts", import.meta.url), "utf8");
-  assert.match(analytics, /GA_COLLECTION_ENABLED\s*=\s*false/);
+  assert.match(analytics, /GA_COLLECTION_ENABLED\s*=\s*true/);
   assert.match(analytics, /GA_CONSENT_STORAGE_KEY\s*=\s*"haku_analytics_consent"/);
   assert.match(analytics, /localStorage\.getItem\(GA_CONSENT_STORAGE_KEY\)\s*===\s*"granted"/);
   assert.match(analytics, /origin\s*===\s*GA_OFFICIAL_ORIGIN/);
@@ -257,8 +257,8 @@ test("the nine Analytics events remain consent-gated and GA4 collection stays di
     assert.ok(analytics.includes(`"${event}"`), `${event} is part of the supported event contract`);
   }
   const privacy = await readFile(new URL("../src/i18n/privacyPolicy.ts", import.meta.url), "utf8");
-  assert.match(privacy, /conservarse 14 meses/);
-  assert.match(privacy, /14-month retention/);
+  assert.match(privacy, /se conservan 14 meses/);
+  assert.match(privacy, /retained for 14 months/);
 });
 
 test("sitemap contains the six localized canonical URLs; robots separates search and training", async () => {
