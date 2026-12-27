@@ -48,7 +48,12 @@ export function initializeGoogleAnalytics(target: Window = window) {
   const browser = target as AnalyticsWindow;
   if (browser.gtag) return false;
   browser.dataLayer = browser.dataLayer ?? [];
-  browser.gtag = (...args) => browser.dataLayer?.push(args);
+  // Google Tag expects each queued command in the Arguments-object shape used by
+  // its documented gtag() stub. A rest-parameter array lets gtag.js load but
+  // does not dispatch configured GA4 events to the collection endpoint.
+  browser.gtag = function gtag() {
+    browser.dataLayer?.push(arguments);
+  };
   browser.gtag("consent", "default", {
     analytics_storage: "denied",
     ad_storage: "denied",
