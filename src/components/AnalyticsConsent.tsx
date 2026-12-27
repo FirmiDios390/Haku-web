@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { privacyPath } from "@/config/site";
-
-const CONSENT_KEY = "haku_analytics_consent";
+import { GA_CONSENT_STORAGE_KEY } from "@/config/analytics";
 
 function isAnalyticsCookie(name: string) {
   return name === "_ga" || name.startsWith("_ga_") || name === "_gid" || name.startsWith("_gat") || name.startsWith("_gac_");
@@ -31,7 +30,7 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "en" }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     try {
-      const savedChoice = localStorage.getItem(CONSENT_KEY);
+      const savedChoice = localStorage.getItem(GA_CONSENT_STORAGE_KEY);
       setVisible(savedChoice !== "granted" && savedChoice !== "denied");
     } catch {
       setVisible(true);
@@ -44,7 +43,7 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "en" }) {
   const es = locale === "es";
   const save = (choice: "granted" | "denied") => {
     try {
-      localStorage.setItem(CONSENT_KEY, choice);
+      localStorage.setItem(GA_CONSENT_STORAGE_KEY, choice);
     } catch {}
     if (choice === "denied") clearAccessibleAnalyticsCookies();
     window.dispatchEvent(new CustomEvent("haku:consent-change", { detail: { choice } }));
@@ -53,7 +52,7 @@ export function AnalyticsConsent({ locale }: { locale: "es" | "en" }) {
   return <aside className="analytics-consent" aria-labelledby="analytics-consent-title" aria-describedby="analytics-consent-copy">
     <div className="analytics-consent-copy">
       <strong id="analytics-consent-title">{es ? "Privacidad y cookies" : "Privacy and cookies"}</strong>
-      <p id="analytics-consent-copy">{es ? "Con tu permiso, podríamos usar cookies de análisis para entender cómo navegas y mejorar tu experiencia en HAKU." : "With your consent, analytics cookies may be used to understand how you browse and improve your experience at HAKU."}</p>
+      <p id="analytics-consent-copy">{es ? "Cuando se active, Google Analytics 4 usará cookies de análisis con tu permiso para medir visitas e interacciones en HAKU." : "Once activated, Google Analytics 4 will use analytics cookies with your consent to measure visits and interactions at HAKU."}</p>
       <Link className="analytics-consent-policy" href={privacyPath(locale)}>{es ? "Leer la política de privacidad" : "Read the privacy policy"}</Link>
     </div>
     <div className="analytics-consent-actions">

@@ -106,6 +106,9 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
   const csp = headers.split("\n").find((line) => line.includes("Content-Security-Policy-Report-Only"));
   assert.ok(csp && csp.length <= 2000);
   assert.match(csp, /frame-src https:\/\/banana-hotels\.com https:\/\/www\.google\.com/);
+  assert.match(csp, /script-src[^;]*https:\/\/www\.googletagmanager\.com/);
+  assert.match(csp, /connect-src[^;]*https:\/\/\*\.google-analytics\.com/);
+  assert.match(csp, /img-src[^;]*https:\/\/www\.googletagmanager\.com/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe/);
   assert.match(headers, /X-Frame-Options: DENY/);
   assert.match(headers, /X-Content-Type-Options: nosniff/);
@@ -239,11 +242,23 @@ test("privacy preferences are available in both localized footers without loadin
 
 test("the nine Analytics events remain consent-gated and GA4 collection stays disabled", async () => {
   const analytics = await readFile(new URL("../src/config/analytics.ts", import.meta.url), "utf8");
-  assert.match(analytics, /GA_CONSENT_GRANTED\s*=\s*false/);
-  assert.match(analytics, /localStorage\.getItem\("haku_analytics_consent"\)\s*===\s*"granted"/);
+  assert.match(analytics, /GA_COLLECTION_ENABLED\s*=\s*false/);
+  assert.match(analytics, /GA_CONSENT_STORAGE_KEY\s*=\s*"haku_analytics_consent"/);
+  assert.match(analytics, /localStorage\.getItem\(GA_CONSENT_STORAGE_KEY\)\s*===\s*"granted"/);
+  assert.match(analytics, /origin\s*===\s*GA_OFFICIAL_ORIGIN/);
+  assert.match(analytics, /analytics_storage:\s*"denied"/);
+  assert.match(analytics, /ga-disable-/);
+  assert.match(analytics, /setGoogleAnalyticsDisabled\(target, true\)/);
+  assert.match(analytics, /send_page_view:\s*false/);
+  const gaComponent = await readFile(new URL("../src/components/GoogleAnalytics.tsx", import.meta.url), "utf8");
+  assert.match(gaComponent, /lastPageView/);
+  assert.match(gaComponent, /addEventListener\("storage", syncOtherTabConsent\)/);
   for (const event of ["booking_click", "booking_widget_open", "booking_external_click", "whatsapp_click", "room_view", "room_click", "language_change", "directions_click", "instagram_click"]) {
     assert.ok(analytics.includes(`"${event}"`), `${event} is part of the supported event contract`);
   }
+  const privacy = await readFile(new URL("../src/i18n/privacyPolicy.ts", import.meta.url), "utf8");
+  assert.match(privacy, /conservarse 14 meses/);
+  assert.match(privacy, /14-month retention/);
 });
 
 test("sitemap contains the six localized canonical URLs; robots separates search and training", async () => {

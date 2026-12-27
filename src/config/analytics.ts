@@ -1,7 +1,8 @@
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
 export const GA_OFFICIAL_ORIGIN = "https://haku-hostel.com";
-// Keep real GA collection disabled until the final activation is approved.
-export const GA_CONSENT_GRANTED = false;
+export const GA_CONSENT_STORAGE_KEY = "haku_analytics_consent";
+// Manual kill switch: keep false until the owner completes the GA4 setup and approves activation.
+export const GA_COLLECTION_ENABLED = false;
 
 type Gtag = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };
@@ -23,40 +24,59 @@ export type HakuAnalyticsParameters = Partial<{
   target_language: "es" | "en";
 }>;
 
-function hasAnalyticsConsent(target: Window) {
+function setGoogleAnalyticsDisabled(target: Window, disabled: boolean) {
+  if (!/^G-[A-Z0-9]+$/.test(GA_MEASUREMENT_ID)) return;
+  const analyticsWindow = target as Window & Record<string, unknown>;
+  analyticsWindow[`ga-disable-${GA_MEASUREMENT_ID}`] = disabled;
+}
+
+export function hasAnalyticsConsent(target: Window = window) {
   try {
-    return target.localStorage.getItem("haku_analytics_consent") === "granted";
+    return target.localStorage.getItem(GA_CONSENT_STORAGE_KEY) === "granted";
   } catch {
     return false;
   }
 }
 
 export function mayLoadGoogleAnalytics(origin: string, consentGranted: boolean, measurementId = GA_MEASUREMENT_ID) {
-  return origin === GA_OFFICIAL_ORIGIN && consentGranted && /^G-[A-Z0-9]+$/.test(measurementId);
+  return GA_COLLECTION_ENABLED && origin === GA_OFFICIAL_ORIGIN && consentGranted && /^G-[A-Z0-9]+$/.test(measurementId);
 }
 
 export function initializeGoogleAnalytics(target: Window = window) {
-  if (!mayLoadGoogleAnalytics(target.location.origin, GA_CONSENT_GRANTED)) return false;
+  if (!mayLoadGoogleAnalytics(target.location.origin, hasAnalyticsConsent(target))) return false;
+  setGoogleAnalyticsDisabled(target, false);
   const browser = target as AnalyticsWindow;
   if (browser.gtag) return false;
   browser.dataLayer = browser.dataLayer ?? [];
   browser.gtag = (...args) => browser.dataLayer?.push(args);
-  const script = target.document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-  script.dataset.hakuGa4 = "true";
-  target.document.head.append(script);
+  browser.gtag("consent", "default", {
+    analytics_storage: "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
+  browser.gtag("consent", "update", {
+    analytics_storage: "granted",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
   browser.gtag("js", new Date());
   browser.gtag("config", GA_MEASUREMENT_ID, {
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
+  const script = target.document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  script.dataset.hakuGa4 = "true";
+  target.document.head.append(script);
   return true;
 }
 
 export function sendPageView(pathname: string, target: Window = window) {
-  if (!mayLoadGoogleAnalytics(target.location.origin, GA_CONSENT_GRANTED)) return false;
+  if (!mayLoadGoogleAnalytics(target.location.origin, hasAnalyticsConsent(target))) return false;
   const browser = target as AnalyticsWindow;
   if (!browser.gtag) return false;
   browser.gtag("event", "page_view", {
@@ -64,6 +84,37 @@ export function sendPageView(pathname: string, target: Window = window) {
     page_path: pathname,
   });
   return true;
+}
+
+export function syncGoogleAnalyticsConsent(target: Window = window) {
+  const browser = target as AnalyticsWindow;
+  const granted = hasAnalyticsConsent(target);
+
+  if (!granted) {
+    setGoogleAnalyticsDisabled(target, true);
+    if (browser.gtag) {
+      browser.gtag("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
+    return false;
+  }
+
+  if (!mayLoadGoogleAnalytics(target.location.origin, true)) return false;
+  setGoogleAnalyticsDisabled(target, false);
+  const initialized = initializeGoogleAnalytics(target);
+  if (!initialized && browser.gtag) {
+    browser.gtag("consent", "update", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  }
+  return Boolean(browser.gtag);
 }
 
 export function trackAnalyticsEvent(name: HakuAnalyticsEvent, parameters: HakuAnalyticsParameters = {}, target: Window = window) {
@@ -80,8 +131,9 @@ export function trackAnalyticsEvent(name: HakuAnalyticsEvent, parameters: HakuAn
   // This local event is the isolated validation surface. It never transmits data.
   target.dispatchEvent(new CustomEvent("haku:analytics-event", { detail: { name, parameters: eventParameters } }));
 
-  if (mayLoadGoogleAnalytics(target.location.origin, GA_CONSENT_GRANTED)) {
+  if (mayLoadGoogleAnalytics(target.location.origin, true)) {
     const browser = target as AnalyticsWindow;
+    if (!browser.gtag) initializeGoogleAnalytics(target);
     if (browser.gtag) browser.gtag("event", name, eventParameters);
   }
   return true;
