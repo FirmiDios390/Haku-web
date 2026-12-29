@@ -9,7 +9,7 @@ import "@fontsource/dm-sans/400.css";
 import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/600.css";
 import "../globals.css";
-import { isLocale, locales, site } from "@/config/site";
+import { isLocale, locales } from "@/config/site";
 import { getDictionary } from "@/i18n/dictionaries";
 import { BookingFlow } from "@/components/BookingFlow";
 import { siteOrigin } from "@/config/seo";
@@ -18,7 +18,12 @@ import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
-  icons: { icon: site.logo },
+  icons: {
+    icon: [
+      { url: "/favicon-96.png", type: "image/png", sizes: "96x96" },
+      { url: "/favicon.ico", type: "image/x-icon" },
+    ],
+  },
 };
 
 export function generateStaticParams() {
