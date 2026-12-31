@@ -33,9 +33,9 @@ export type Dictionary = {
 };
 
 const es: Dictionary = {
-  metadata: { title: "Hostel en Miraflores, Lima | HAKU HOSTEL", description: "Hostel en Miraflores, Lima, a una cuadra del Malecón. Conoce dormitorios compartidos, habitaciones privadas y espacios comunes de HAKU HOSTEL." },
+  metadata: { title: "HAKU HOSTEL Lima | Hostel en Miraflores", description: "Hostel en Miraflores, Lima, a una cuadra del Malecón. Conoce dormitorios compartidos, habitaciones privadas y espacios comunes de HAKU HOSTEL." },
   nav: { home: "Inicio", rooms: "Habitaciones", experience: "Conoce HAKU", gallery: "Galería", location: "Ubicación", info: "Antes de reservar", book: "Reservar", menu: "Abrir menú", close: "Cerrar menú" },
-  hero: { eyebrow: "Un hostel social en Miraflores", title: "Lima se vive", accent: "mejor juntos.", body: "A una cuadra del malecón, un lugar para descansar, conocer viajeros y empezar tu próxima aventura por Perú.", cta: "Reservar estadía", galleryCta: "Galería", scroll: "Descubre HAKU" },
+  hero: { eyebrow: "HAKU HOSTEL Lima", title: "Lima se vive", accent: "mejor juntos.", body: "A una cuadra del malecón, un lugar para descansar, conocer viajeros y empezar tu próxima aventura por Perú.", cta: "Reservar estadía", galleryCta: "Galería", scroll: "Descubre HAKU" },
   trust: { breakfast: "Desayuno incluido", reception: "Recepción 24 horas", wifi: "Wi‑Fi gratis", award: "A una cuadra del malecón", awardNote: "Miraflores, Lima" },
   experience: { kicker: "01 / La experiencia", title: "Tu pausa entre", accent: "una historia y otra.", body: "HAKU es una base tranquila y social para recorrer Lima a tu ritmo: conversar en la sala, jugar una partida o simplemente descansar antes del siguiente plan.", link: "Explorar los espacios", note: "Cerca del mar. Cerca de todo lo que quieres descubrir." },
   rooms: {
@@ -73,9 +73,9 @@ const es: Dictionary = {
 };
 
 const en: Dictionary = {
-  metadata: { title: "Hostel in Miraflores, Lima | HAKU HOSTEL", description: "Stay at HAKU HOSTEL in Miraflores, Lima, one block from the Costa Verde boardwalk. Explore shared dorms, private rooms and common spaces." },
+  metadata: { title: "HAKU HOSTEL Lima | Hostel in Miraflores", description: "Stay at HAKU HOSTEL in Miraflores, Lima, one block from the Costa Verde boardwalk. Explore shared dorms, private rooms and common spaces." },
   nav: { home: "Home", rooms: "Rooms", experience: "Discover HAKU", gallery: "Gallery", location: "Location", info: "Before booking", book: "Book now", menu: "Open menu", close: "Close menu" },
-  hero: { eyebrow: "A social hostel in Miraflores", title: "Lima is better", accent: "when shared.", body: "One block from the boardwalk, a place to rest, meet fellow travellers and begin your next adventure through Peru.", cta: "Book your stay", galleryCta: "Gallery", scroll: "Discover HAKU" },
+  hero: { eyebrow: "HAKU HOSTEL Lima", title: "Lima is better", accent: "when shared.", body: "One block from the boardwalk, a place to rest, meet fellow travellers and begin your next adventure through Peru.", cta: "Book your stay", galleryCta: "Gallery", scroll: "Discover HAKU" },
   trust: { breakfast: "Breakfast included", reception: "24-hour reception", wifi: "Free Wi‑Fi", award: "One block from the boardwalk", awardNote: "Miraflores, Lima" },
   experience: { kicker: "01 / The experience", title: "Your pause between", accent: "one story and the next.", body: "HAKU is a calm, social base for discovering Lima at your own pace: chat in the lounge, play a game or simply rest before the next plan.", link: "Explore our spaces", note: "Close to the ocean. Close to everything you want to discover." },
   rooms: {

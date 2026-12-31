@@ -154,6 +154,7 @@ export function pageJsonLd(locale: Locale, page: StructuredPage, title: string, 
       "@id": websiteId,
       url: canonicalUrl("/"),
       name: site.name,
+      alternateName: "HAKU",
       publisher: { "@id": hostelId },
     },
     {

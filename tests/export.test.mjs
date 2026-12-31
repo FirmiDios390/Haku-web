@@ -16,11 +16,11 @@ const pages = [
 ];
 const expectedMetadata = {
   es: {
-    title: "Hostel en Miraflores, Lima | HAKU HOSTEL",
+    title: "HAKU HOSTEL Lima | Hostel en Miraflores",
     description: "Hostel en Miraflores, Lima, a una cuadra del Malecón. Conoce dormitorios compartidos, habitaciones privadas y espacios comunes de HAKU HOSTEL.",
   },
   en: {
-    title: "Hostel in Miraflores, Lima | HAKU HOSTEL",
+    title: "HAKU HOSTEL Lima | Hostel in Miraflores",
     description: "Stay at HAKU HOSTEL in Miraflores, Lima, one block from the Costa Verde boardwalk. Explore shared dorms, private rooms and common spaces.",
   },
   "es/habitaciones": {
@@ -152,6 +152,7 @@ test("metadata, server HTML, images and CSP in the four canonical pages", async 
     assert.equal(website["@id"], expectedWebsiteId);
     assert.equal(website.url, new URL("/", siteOrigin).href);
     assert.equal(website.name, "HAKU HOSTEL");
+    assert.equal(website.alternateName, "HAKU");
     assert.equal(website.publisher["@id"], expectedHostelId);
     assert.equal(webPage["@id"], `${expectedPageUrl}#webpage`);
     assert.equal(webPage.url, expectedPageUrl);
